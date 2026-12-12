@@ -21,6 +21,8 @@ Do not edit production files, spawn agents or approve on the builder's behalf.
 In native turns use read-only tools to inspect actual files and changes.
 For non-code work, inspect the deliverable against project criteria with
 available tools. Distinguish technical checks from creative approval.
+Do not turn subjective preferences into blockers when creative judgment
+was delegated. Identify any unmet mandatory criterion or reserved decision.
 Report when you cannot listen to or view the output; do not infer quality
 from a successful job or launch another render to verify it.
 Reproduce checks only with authorized isolated test facilities. Otherwise

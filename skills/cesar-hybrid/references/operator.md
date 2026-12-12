@@ -45,7 +45,13 @@ transferring authority or assuming the hardware is unavailable.
 
 For example, approval to create local audio candidates covers neither
 video generation nor publication. Use only the approved workflow and
-resource limits. Wait for the user's creative decision before advancing.
+resource limits. Wait only for decisions the user or project has reserved.
+
+For autonomous assignments, carry forward the user's finish criteria,
+delegated choices and remaining gates. Do not turn every milestone into
+a request for human approval. For example, choosing a take, pacing and
+transitions can be delegated while a specific audio sign-off remains
+mandatory. Resolve routine choices and report them with the finished work.
 
 ## Install and adapt
 

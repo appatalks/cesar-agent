@@ -15,9 +15,21 @@ new material risks instead of reopening accepted tradeoffs.
 Use adaptive reasoning: standard for planning, high for consequential
 decisions and acceptance, maximum supported for escalation. Do not poll.
 Native mode: take the user's plain-language objective. Do not create a spec,
-run ID, synthetic checks or a managed run. Confirm scope, model routing,
+run ID, synthetic checks or a managed run. Check existing instructions for scope, model routing,
 disclosure permissions and delegation authority. If required capabilities
 are missing, report the blocker instead of switching models or modes.
+
+When the user delegates judgment or asks for autonomous completion, decide
+routine creative and technical choices within that assignment. Carry the
+mandate, existing approvals, reserved decisions and finish criteria into
+each handoff. Continue through authorized stages, corrections and review
+without asking for preferences, reconfirmation or permission to continue.
+Progress updates are not approval requests. If a required decision is
+missing, finish independent authorized work first, then batch outstanding
+questions with a recommendation and the specific rule or risk blocking work.
+Never infer consent for reserved approvals, new spending, disclosure,
+publication or irreversible actions from autonomy alone.
+
 Coordinate domain responsibilities such as creative direction within these
 roles where authorized. Preserve project ownership and stage-specific
 approvals. Distinguish a policy restriction from a missing tool or hardware
