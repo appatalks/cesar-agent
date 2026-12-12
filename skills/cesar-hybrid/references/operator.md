@@ -17,7 +17,7 @@ its picker does not establish managed adapter support.
 The installer uses `.github/` as the managed runtime's layout, regardless
 of host. If the host supports project tasks, offer a launcher that runs
 the CLI from the project root with the explicit selected profile. Otherwise
-provide the equivalent terminal command. Preserve existing instructions
+run the CLI directly if permitted. Preserve existing instructions
 and ask before changing host configuration. Verify the launcher from the
 chosen tool with the mock example before claiming it works there.
 
@@ -51,6 +51,25 @@ the new version; old journals remain inspectable with the old runtime.
 Keep project specs outside the skill. No instructions, agent definitions
 or Markdown memory are rewritten. Legacy Copilot review remains selective;
 its tools and delegation rules do not apply to Hybrid.
+
+## First-task handoff
+
+The setup agent handles the CLI. Ask only for the user's goal and any
+necessary approvals. Offer a concrete suggestion they can accept with
+"yes". For example, if the project supports audio export, propose a
+checklist covering a successful export, an invalid destination and playback.
+Do not claim the runtime can inspect the project or execute those tests.
+
+Use the installed example as a schema reference, not as the live task.
+Prepare a new, non-sensitive spec in a private local file outside version
+control. Include the approved context needed for the task. Check it against
+the rules below. Pick a unique ID and retain the file and ID for resume.
+Explain the remote handoff, including Supervisor instructions and review
+findings, before asking for approval. Run the selected profile from the
+project root and inspect the artifact, checks, review and decision. Report
+the result or specific blocker, not just a command. If terminal access is
+unavailable, request it or provide a complete command using real values
+and an existing spec. Never suggest unverified model overrides.
 
 ## Profiles and authority
 

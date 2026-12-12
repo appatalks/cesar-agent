@@ -107,11 +107,23 @@ only about missing settings or decisions you can't safely make.
    run doctor with the selected --profile, not an implicit default.
    Verify that the corrected example was independently reviewed and
    accepted. Ask before sending project data remotely. Distinguish mock
-   success from live readiness. Finish with what changed, any blockers
-   and how to start my first project-specific task in my tool, including
-   the exact command with my selected profile. Don't commit
-   or push.
+   success from live readiness. Tell me what worked and what is blocked.
+
+7. Make my first task conversational. Suggest one small, useful task
+   based on this project, such as drafting a test checklist for a feature.
+   Ask whether to run it or use a different goal in my own words. You
+   write and validate the task spec, choose a fresh run ID and handle
+   commands and status checks. Never ask me to write JSON, fill in
+   placeholders or guess model settings. Before remote use, explain what
+   would be shared and get approval. After the run, show me the result
+   and what was verified in plain English. Don't commit or push.
 ```
+
+Already installed? In your project's coding chat, try:
+
+> Use CESAR to draft a short manual test checklist for one important
+> feature in this project. Pick the feature, prepare the task yourself,
+> and show me what you'd send before running it.
 
 ## Workflow
 
