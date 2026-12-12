@@ -1,0 +1,9 @@
+[
+  {
+    "id": "marker",
+    "objective": "Return the single word ready, lowercase, as the artifact.",
+    "depends": [],
+    "priority": 1,
+    "checks": {"T1": "contains:ready"}
+  }
+]
