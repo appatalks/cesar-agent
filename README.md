@@ -1,3 +1,7 @@
+<p align="center">
+	<img src="assets/cesar-agent.png" alt="CESAR and reviewer workflow" width="100%">
+</p>
+
 # CESAR Agent
 
 **Collaborative Engineering Surface for Agentic Refinement**
