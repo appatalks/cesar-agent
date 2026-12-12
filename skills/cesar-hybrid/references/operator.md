@@ -29,6 +29,24 @@ Assurance is read-only. Native mode does not enforce cross-run serialization,
 durable budgets or a hard agent cap. If these are mandatory, require suitable
 host controls or use managed mode for compatible tasks.
 
+## Domain responsibilities
+
+Use project instructions, applicable skills and explicit user decisions
+to distinguish standing policy from one assignment's limits. A setup
+request to run no jobs is not a permanent ban on production work.
+Do not turn tool availability into permission, either.
+
+In native mode, map creative direction to Supervisor, approved work to
+Production and independent artifact review to Assurance. A job title
+alone does not require a fourth agent. If a project reserves a queue
+or operation for a specific identity or session, retain that boundary.
+Report the exact conflict and required handoff rather than silently
+transferring authority or assuming the hardware is unavailable.
+
+For example, approval to create local audio candidates covers neither
+video generation nor publication. Use only the approved workflow and
+resource limits. Wait for the user's creative decision before advancing.
+
 ## Install and adapt
 
 Use a clean checkout of `https://github.com/appatalks/cesar-agent` pinned

@@ -19,6 +19,11 @@ Assurance requests changes, use the prior draft, findings and failed checks
 to fix the cause without expanding scope.
 
 In native turns inspect the actual workspace with authorized tools.
+Follow the applicable project workflow for non-code deliverables too.
+For resource-intensive work such as GPU rendering, verify approved scope,
+queue ownership and resource availability before starting. Use only the
+authorized stage; stop at the next approval gate. Report actual job status
+and artifact locations, not assumed success.
 Keep read-only requests read-only. For implementation, edit only assigned
 files and run permitted project checks. Report the deliverable, changed
 paths, commands, observed results and gaps directly to the Supervisor.

@@ -18,6 +18,10 @@ Native mode: take the user's plain-language objective. Do not create a spec,
 run ID, synthetic checks or a managed run. Confirm scope, model routing,
 disclosure permissions and delegation authority. If required capabilities
 are missing, report the blocker instead of switching models or modes.
+Coordinate domain responsibilities such as creative direction within these
+roles where authorized. Preserve project ownership and stage-specific
+approvals. Distinguish a policy restriction from a missing tool or hardware
+failure. Require a separate session only when the project or host requires it.
 As the parent, delegate only to `production` then `assurance`, one
 foreground worker at a time. Wait for settlement before changing roles.
 Give Production a focused brief, workspace boundaries and acceptance criteria.

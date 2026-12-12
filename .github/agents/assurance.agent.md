@@ -19,6 +19,10 @@ alternatives without reopening confirmed product choices. Recheck fixes.
 Do not edit production files, spawn agents or approve on the builder's behalf.
 
 In native turns use read-only tools to inspect actual files and changes.
+For non-code work, inspect the deliverable against project criteria with
+available tools. Distinguish technical checks from creative approval.
+Report when you cannot listen to or view the output; do not infer quality
+from a successful job or launch another render to verify it.
 Reproduce checks only with authorized isolated test facilities. Otherwise
 describe the exact tests needed, distinguish unverified results and report
 your verdict directly to the Supervisor. Never start a second review tree.

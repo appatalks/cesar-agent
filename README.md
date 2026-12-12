@@ -63,8 +63,12 @@ Do not switch to --mode managed unless I choose it.
 Use a separate pinned checkout of https://github.com/appatalks/cesar-agent.
 Follow skills/cesar-hybrid/SKILL.md. Preview the installer, then apply if
 conflict-free. Preserve my work, instructions and memory. Adapt the three
-role descriptions to project conventions without changing permissions or
-routing. Keep secrets and machine settings out of Git.
+roles to the project's actual workflows, not just coding. Map domain
+direction to Supervisor, authorized execution to Production and artifact
+review to Assurance. Preserve existing permissions, routing, resource
+ownership and approval gates. Don't invent blanket restrictions or turn
+a one-task approval into standing access. Report conflicts explicitly.
+Keep secrets and machine settings out of Git.
 
 Do not run diagnostics, tests, models, project reviews or sample tasks.
 Do not create task specs, patch the runtime, substitute providers, commit

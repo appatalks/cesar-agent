@@ -16,8 +16,10 @@ description: Set up native CESAR delegation in VS Code or Pi, or explicitly inst
    names, or `--host pi --worker-model provider/model` for pi-subagents.
    Default to native. Use `--mode managed` only by explicit choice.
    Resolve conflicts before `--apply`. Do not copy just this skill.
-3. Preserve host-specific role headers. Adapt Supervisor's priorities,
-   Production's conventions and Assurance's test strategy in their bodies.
+3. Preserve host-specific role headers. Identify the project's actual
+   workflows and apply the [domain guidance](references/operator.md#domain-responsibilities).
+   Do not assume coding-only scope, invent resource bans or grant new access.
+   Distinguish temporary setup restrictions from ongoing project rules.
    Native mode uses the host's tools and model configuration, not the CLI.
    Keep `CESAR_LOCAL_ENDPOINT`, `CESAR_LOCAL_MODEL` and credentials local.
 4. **Stop after configuration.** Report installed components, profile and
