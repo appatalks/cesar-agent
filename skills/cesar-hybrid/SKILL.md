@@ -15,6 +15,19 @@ description: Set up native CESAR delegation in VS Code or Pi, or explicitly inst
    with `--host vscode` and verified `--supervisor-model` and `--worker-model`
    names, or `--host pi --worker-model provider/model` for pi-subagents.
    Default to native. Use `--mode managed` only by explicit choice.
+   Inspect existing tool configuration for parent and workers separately.
+   Use [native research tools](references/operator.md#native-research-tools)
+   (`--web`) only when supported and authorized. Do not install extensions,
+   assume permission or block setup because an optional tool is missing.
+   For media projects, compare the installer's local tool inventory with
+   declared model inputs, host extensions, project skills and role permissions.
+   Report [media capabilities](references/operator.md#media-capabilities)
+   per role, not as a shared capability of the entire project.
+   For native installs, compare [registry](references/operator.md#engine-registry)
+   candidates with existing project skills, scripts, CI, manifests, tool
+   catalogs and decisions. Include custom engines missing from automatic
+   discovery. Populate only documented preferences in a new registry;
+   propose differences rather than replacing a maintained registry.
    Resolve conflicts before `--apply`. Do not copy just this skill.
 3. Preserve host-specific role headers. Identify the project's actual
    workflows and apply the [domain guidance](references/operator.md#domain-responsibilities).

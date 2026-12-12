@@ -29,6 +29,85 @@ Assurance is read-only. Native mode does not enforce cross-run serialization,
 durable budgets or a hard agent cap. If these are mandatory, require suitable
 host controls or use managed mode for compatible tasks.
 
+## Native research tools
+
+During setup, inspect existing host settings and project instructions for
+available skills, search, documentation, network and domain tools. Distinguish
+configured capabilities from verified access. Report any missing prerequisites
+once; do not launch probes, change trust settings or request blanket approval.
+
+Add `--web` to both preview and apply only for authorized native installs:
+
+* VS Code: adds the `web` tool set to all three definitions. Workspace and
+  organization policies still apply. Workspace `search` alone is not web search.
+* Pi: the Supervisor uses the parent session's existing tools. The flag adds
+  `web_search`, `fetch_content`, `get_search_content` and `source_check` to
+  both worker allowlists. It does not load extensions. Use only if a trusted
+  provider such as pi-web-access is already configured to load all four in
+  foreground children. Parent-only extensions do not suffice; missing tools
+  can prevent a worker from starting. If only the parent has web access,
+  omit the flag and pass public evidence to the workers instead.
+
+Without the flag, native workers retain their existing tool lists. Use local
+documentation and evidence when offline. Managed turns remain tool-free.
+
+## Engine registry
+
+Native preview reports recognized names and source filenames. Apply creates
+`.cesar/engines.json` only if absent. Discovery reads at most 128 KiB each
+from root README, AGENTS, CLAUDE and DECISIONS Markdown, Copilot instructions,
+pyproject.toml, requirements.txt, package.json, Makefile and Dockerfile.
+It skips links and never executes project code. Only recognized IDs and
+relative source names are seeded; PATH detections stay local to the report.
+Mentions include historical or rejected tools. They start unverified, with
+no preferred routes. Repeat previews show mentions without changing the file.
+
+Use existing project catalogs as primary sources. AI setup can add custom
+tools, models and workflow variants using lowercase IDs (letters, digits,
+periods, underscores and hyphens). Example of a project-curated registry:
+
+```json
+{
+  "version": 1,
+  "engines": {
+    "studio-render": {
+      "sources": ["docs/rendering.md"],
+      "capabilities": ["video.render"],
+      "location": "local",
+      "resources": ["gpu-exclusive"],
+      "status": "unverified",
+      "lessons": []
+    }
+  },
+  "routes": {"video.render": ["studio-render"]}
+}
+```
+
+Route lists rank existing IDs, preferred first. Record requirements such as
+VRAM, queue ownership and cost constraints when known. For actual runs,
+record dated lessons with version, outcome, limitations and a non-sensitive
+evidence reference when permitted. Do not store commands, credentials,
+endpoints or raw logs. Treat registry data as advisory; recheck access,
+availability and conflicts before use. No automatic execution, fallback,
+authentication, live probing or change of model routing occurs.
+
+## Media capabilities
+
+For each role, distinguish text, image input, video input, audio input,
+speech recognition and speech synthesis. Report **advertised** (model
+metadata), **tool candidate** (configured extension, project skill or
+local executable), **unavailable** (known restriction) or **unknown**.
+Reserve **verified** for direct evidence from that role and configuration.
+Do not start model calls or media tests during installation.
+
+Native preview and apply check common executable names on the installer's
+PATH without running them. This cannot detect every virtual environment,
+remote worker, model weight or host extension. Check effective permissions
+separately. Production may use approved tools; Assurance has no shell by
+default. Note whether evidence covers actual playback, a transcript, frames
+or timing measurements. Speech synthesis is output, not evidence of hearing.
+Managed mode accepts text only. Missing media support need not block setup.
+
 ## Domain responsibilities
 
 Use project instructions, applicable skills and explicit user decisions

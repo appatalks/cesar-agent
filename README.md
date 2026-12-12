@@ -68,6 +68,17 @@ direction to Supervisor, authorized execution to Production and artifact
 review to Assurance. Preserve existing permissions, routing, resource
 ownership and approval gates. Don't invent blanket restrictions or turn
 a one-task approval into standing access. Report conflicts explicitly.
+Check configured tools separately for the Supervisor and workers. Include
+--web only when web research is permitted and supported by the native
+host and workers. Don't install extensions or broaden access automatically.
+Report any capability gaps together without blocking unrelated setup.
+Use existing project skills, scripts, manifests and decisions to identify
+known tools and preferred workflows. Review the native engine registry
+scaffold, include custom tools and preserve existing routing preferences.
+Never assume a tool is approved or available just because it's mentioned.
+For media projects, summarize each role's advertised vision, video, audio,
+speech recognition and speech synthesis capabilities. Separate direct
+model support from local tools and mark unverified capabilities clearly.
 Keep secrets and machine settings out of Git.
 
 Do not run diagnostics, tests, models, project reviews or sample tasks.
@@ -77,6 +88,20 @@ was installed and any missing configuration. Wait for my next request.
 ```
 
 ## Workflow
+
+The Supervisor can look up current techniques and delegate deeper research,
+experiments and implementation to Production. Assurance checks the evidence.
+See [native research tools](skills/cesar-hybrid/references/operator.md#native-research-tools)
+for optional web access and offline behavior.
+
+For [media projects](skills/cesar-hybrid/references/operator.md#media-capabilities),
+the native installer lists local tool candidates without running them.
+Having a transcription tool does not mean an agent can hear audio directly.
+
+Native installs seed `.cesar/engines.json` from project references. The
+[engine registry](skills/cesar-hybrid/references/operator.md#engine-registry)
+records preferred tools by task, resource needs and lessons learned. It
+guides the three roles without launching engines or adding more agents.
 
 **Native:** Production can inspect files, edit within scope and run approved
 commands. Assurance has read-only tools and reports checks it cannot perform.

@@ -18,7 +18,7 @@ sys.path.insert(0, str(RUNTIME))
 sys.path.insert(0, str(SKILL / "scripts"))
 import cesar  # noqa: E402
 import providers as api  # noqa: E402
-from install import install  # noqa: E402
+from install import install, media_summary  # noqa: E402
 
 
 class Hybrid(unittest.TestCase):
@@ -361,6 +361,46 @@ with providers.permit(sys.argv[1],2):
         with api.permit(self.queue, 1):
             pass
 
+    def test_media_discovery_distinguishes_tools_from_direct_access(self):
+        with patch(
+            "install.shutil.which", side_effect={"whisper": "/private/whisper"}.get
+        ) as lookup:
+            managed = "\n".join(media_summary("managed"))
+            lookup.assert_not_called()
+            self.assertIn("text only", managed)
+            native = "\n".join(media_summary("native"))
+        self.assertIn("Speech recognition: whisper", native)
+        self.assertIn("Speech synthesis: not detected", native)
+        self.assertNotIn("/private/", native)
+        self.assertIn("unverified", native)
+
+    def test_project_tool_discovery_and_curated_routes(self):
+        (self.root / "AGENTS.md").write_text("Use ComfyUI. Old: FFmpeg. Private notes.")
+        (self.root / "requirements.txt").write_text("faster-whisper==1.2.0\n")
+        (self.root / "README.md").symlink_to(self.root / "AGENTS.md")
+        path = self.root / ".cesar/engines.json"
+        install(self.root)
+        self.assertFalse(path.exists())
+        install(self.root, True)
+        registry = json.loads(path.read_text())
+        self.assertEqual(
+            set(registry["engines"]), {"comfyui", "ffmpeg", "faster-whisper"}
+        )
+        self.assertEqual(registry["engines"]["ffmpeg"]["sources"], ["AGENTS.md"])
+        self.assertNotIn("Private notes", path.read_text())
+        self.assertEqual(registry["routes"], {})
+        registry["engines"]["studio"] = {"lessons": ["prefer small batches"]}
+        registry["routes"]["video"] = ["studio", "comfyui"]
+        saved = json.dumps(registry)
+        path.write_text(saved)
+        (self.root / "Makefile").write_text("studio: ffprobe\n")
+        install(self.root, True)
+        self.assertEqual(path.read_text(), saved)
+        registry["routes"]["video"] = ["missing"]
+        path.write_text(json.dumps(registry))
+        with self.assertRaisesRegex(ValueError, "known engine"):
+            install(self.root)
+
     def test_native_installs_only_host_roles(self):
         install(
             self.root,
@@ -393,6 +433,30 @@ with providers.permit(sys.argv[1],2):
         self.assertIn(
             "tools: read, grep, find, ls\n", (children / "assurance.md").read_text()
         )
+
+    def test_native_web_is_optional_and_preserves_role_boundaries(self):
+        with self.assertRaises(ValueError):
+            install(self.root, True, mode="managed", web=True)
+        install(self.root, True, web=True)
+        agents = self.root / ".github/agents"
+        for role in ("supervisor", "production", "assurance"):
+            header = (agents / f"{role}.agent.md").read_text().split("\n---\n")[0]
+            tools = next(
+                line for line in header.splitlines() if line.startswith("tools:")
+            )
+            self.assertIn("web", tools)
+            self.assertEqual("agent" in tools, role == "supervisor")
+            self.assertEqual("execute" in tools, role == "production")
+        pi = self.root / "pi"
+        pi.mkdir()
+        install(pi, True, host="pi", worker_model="local/worker", web=True)
+        for role in ("production", "assurance"):
+            header = (pi / f".pi/agents/{role}.md").read_text().split("\n---\n")[0]
+            self.assertIn(
+                "web_search, fetch_content, get_search_content, source_check", header
+            )
+            self.assertNotIn("subagent", header)
+            self.assertEqual("bash" in header, role == "production")
 
     def test_correct_without_reset_or_disclosure(self):
         run = self.run_state()
