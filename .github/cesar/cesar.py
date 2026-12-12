@@ -73,7 +73,7 @@ def validate(spec):
         )
         name = clean(item["id"])
         require(re.fullmatch(NAME, name) and name not in seen)
-        clean(item["objective"])
+        clean(item["objective"], 16000)
         require(type(item["priority"]) is int)
         require(
             isinstance(item["depends"], list) and set(item["depends"]) <= seen,
@@ -86,6 +86,7 @@ def validate(spec):
             require(
                 clean(rule, 256) in ("python", "json")
                 or (rule.startswith("contains:") and rule[9:].strip())
+                or (rule.startswith("equals:") and rule[7:].strip())
             )
         seen.add(name)
     return spec
@@ -99,6 +100,9 @@ def verify(text, checks):
                 compile(text, "<artifact>", "exec")
             elif rule == "json":
                 json.loads(text)
+            elif rule.startswith("equals:"):
+                results[key] = text == rule[7:]
+                continue
             elif rule[9:] not in text:
                 results[key] = False
                 continue
@@ -115,7 +119,7 @@ def validate_findings(findings, checks):
     )
     for observation in findings.values():
         require(
-            len(clean(observation, 256).split()) >= 3,
+            len(clean(observation, 512).split()) >= 3,
             "expected concrete criterion observations",
         )
 
@@ -171,7 +175,7 @@ def validate_checkpoint(task, item):
         and review.get("attempt") == task["attempt"],
         "invalid assurance checkpoint",
     )
-    clean(review.get("reason"))
+    clean(review.get("reason"), 16000)
     validate_findings(review.get("findings"), checks)
     if task["state"] == "ACCEPTED":
         decision = task.get("decision")
@@ -182,7 +186,7 @@ def validate_checkpoint(task, item):
             and decision.get("attempt") == task["attempt"],
             "invalid executive checkpoint",
         )
-        clean(decision.get("reason"))
+        clean(decision.get("reason"), 16000)
 
 
 def mock(role, data):
@@ -213,6 +217,7 @@ class Run:
     def __init__(self, db, settings, spec, queue, budget=None):
         self.db, self.settings, self.queue = db, settings, queue
         self.offline = False
+        self.share_candidate = False
         db.execute(
             "CREATE TABLE IF NOT EXISTS events(seq INTEGER PRIMARY KEY, at REAL, task TEXT, event TEXT, data TEXT)"
         )
@@ -284,6 +289,30 @@ class Run:
             counts = self.budget[role]
             counts[name] = counts.get(name, 0) + 1
 
+    def reopen(self, name):
+        task = self.tasks.get(name)
+        require(
+            task
+            and task["state"] == "BLOCKED"
+            and task.get("decision", {}).get("approve") is False
+            and task["decision"].get("revision") == task.get("revision")
+            and task.get("review", {}).get("approve") is True,
+            "only an executive rejection of a reviewed candidate can be corrected",
+        )
+        self.check_budget()
+        require(
+            not self.budget["pause"]
+            and self.budget["production"].get(name, 0) < 1 + self.settings["retries"]
+            and self.budget["supervisor"].get(name, 0) < 3,
+            "correction budget exhausted",
+        )
+        self.save(
+            name,
+            "CORRECTION_REQUIRED",
+            executive_feedback=task["decision"]["reason"],
+            decision=None,
+        )
+
     def extend(self, profile):
         require(self.budget["pause"] is not None, "only paused budgets can be extended")
         calls, seconds = BUDGETS[profile]
@@ -345,11 +374,11 @@ class Run:
                         "missing or unexpected assignment",
                     )
                     for brief in value.values():
-                        clean(brief)
+                        clean(brief, 16000)
                 elif key == "findings":
                     validate_findings(value, payload["checks"])
                 else:
-                    clean(value, 16000 if key == "text" else 1000)
+                    clean(value, 16000 if key in ("text", "reason") else 1000)
             metric["status"] = "ok"
             return result
         except BudgetPause:
@@ -397,6 +426,7 @@ class Run:
                         inputs=inputs,
                         previous=task.get("text"),
                         feedback=task.get("review"),
+                        executive_feedback=task.get("executive_feedback"),
                         results=task.get("results"),
                     ),
                     {"text": "complete artifact"},
@@ -491,6 +521,11 @@ class Run:
                     review=task.get("review"),
                     event=state,
                 )
+                if "text" in task and (
+                    self.share_candidate or self.settings["profile"] == "local-only"
+                ):
+                    packet["candidate"] = task["text"]
+                    self.log(name, "candidate_authorized", task["revision"])
                 if state == "DECISION":
                     validate_checkpoint(task, item)
                     decision = self.call(
@@ -605,14 +640,29 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
         "action",
-        choices=["doctor", "run", "status", "cancel", "queue", "reconcile", "extend"],
+        choices=[
+            "doctor",
+            "run",
+            "status",
+            "cancel",
+            "queue",
+            "reconcile",
+            "extend",
+            "reopen",
+        ],
     )
     parser.add_argument("--budget", choices=BUDGETS)
     parser.add_argument("--profile", default="hybrid")
     parser.add_argument("--spec", type=Path)
     parser.add_argument("--id")
+    parser.add_argument("--task")
+    parser.add_argument("--share-candidate", action="store_true")
     parser.add_argument("--confirmed-idle-ticket", type=int)
     args = parser.parse_args()
+    if args.action == "reopen" and not (args.id and args.task):
+        parser.error("reopen requires --id and --task")
+    if args.share_candidate and args.action != "run":
+        parser.error("--share-candidate requires run")
     if args.action == "extend" and (not args.budget or not args.id):
         parser.error("extend requires --id NAME and --budget PROFILE")
     if args.id is None:
@@ -658,13 +708,16 @@ def main():
         run = Run(
             db, settings, spec, queue, args.budget if args.action == "run" else None
         )
-        if args.action == "extend":
+        if args.action == "reopen":
+            run.reopen(args.task)
+        elif args.action == "extend":
             run.extend(args.budget)
         elif args.action == "cancel":
             for name, t in run.tasks.items():
                 if t["state"] != "ACCEPTED":
                     run.save(name, "CANCELLED")
         elif args.action == "run":
+            run.share_candidate = args.share_candidate
             run.execute(spec)
         print(
             json.dumps(

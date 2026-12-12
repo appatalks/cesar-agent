@@ -7,19 +7,27 @@ from the **provider** (what runs each role). Check the installed host's
 documentation, project conventions and terminal permissions. A model in
 its picker does not establish managed adapter support.
 
-| User preference | Installation and validation |
-|---|---|
-| Try CESAR without a model server | Install the bundle and run `--profile mock`. No provider login or live preflight. |
-| Keep all work local | Confirm a compatible local or LAN server. Use `doctor --profile local-only` and `run --profile local-only`. Skip Pi entirely. |
-| Use the bundled remote Supervisor | Confirm Pi Codex OAuth, Astra access and a local worker endpoint. Use `doctor --profile hybrid` and `run --profile hybrid`. |
-| Use another remote Supervisor or native-only delegation | Explain the missing adapter or enforcement gap. Ask before choosing a different route. Do not install Pi automatically. |
+* **Native VS Code (default):** install the three `.github/agents/`
+  definitions. Select Supervisor in chat. Override the reference model
+  names with the exact registered editor names. Verify local routing;
+  a generic model alias does not guarantee local execution.
+* **Native Pi:** requires Pi project trust and the pi-subagents extension.
+  Choose the Supervisor model in the parent session. The installer renders
+  `.pi/prompts/cesar.md` and only two `.pi/agents/` workers. In a fresh
+  session type `/cesar` followed by the objective. Check effective worker
+  settings: host overrides may supersede agent frontmatter. Pi also lists
+  its built-ins; project discovery does not disable them.
+* **Other hosts:** use documented native equivalents only after confirming
+  roles, tool boundaries and routing. No automatic installation of providers.
+* **Managed (opt-in):** use for journaled text tasks without workspace tools.
+  Select `local-only` or `hybrid` as described below. No native run should
+  also dispatch a managed tree.
 
-The installer uses `.github/` as the managed runtime's layout, regardless
-of host. If the host supports project tasks, offer a launcher that runs
-the CLI from the project root with the explicit selected profile. Otherwise
-run the CLI directly if permitted. Preserve existing instructions
-and ask before changing host configuration. Verify the launcher from the
-chosen tool with the mock example before claiming it works there.
+Native instructions request one foreground worker at a time. Production has
+shell and edit access; use a trusted workspace and host permission controls.
+Assurance is read-only. Native mode does not enforce cross-run serialization,
+durable budgets or a hard agent cap. If these are mandatory, require suitable
+host controls or use managed mode for compatible tasks.
 
 ## Install and adapt
 
@@ -29,16 +37,17 @@ with `git switch --detach <reviewed-full-commit>` in a separate clone. Check
 
 ```sh
 target=/absolute/path/to/project
-python3 -B skills/cesar-hybrid/scripts/install.py "$target"
-# Review retained instructions, agents and memory before applying.
-python3 -B skills/cesar-hybrid/scripts/install.py "$target" --apply
-cd "$target"
-s=.github/skills/cesar-hybrid
-python3 -B .github/cesar/cesar.py run --id smoke --profile mock --spec "$s/example.json"
-python3 -B .github/cesar/cesar.py status --id smoke
+setup=skills/cesar-hybrid/scripts/install.py
+# Choose one preview, substituting actual host model names. Repeat with --apply.
+python3 -B "$setup" "$target" --host vscode --supervisor-model "Executive" --worker-model "Local"
+python3 -B "$setup" "$target" --host pi --worker-model provider/model
+python3 -B "$setup" "$target" --mode managed
 ```
 
-Expect mock `ACCEPTED`, attempt 2, T1 true. Repeating the install compares
+**Stop after configuration.** No task, diagnostics, tests or project review
+are required. Report missing configuration without patching the runtime.
+
+Repeating the install compares
 the payload; conflicts stop rather than merge. Before migrating, compare
 the old `cesar` planning and implementation rules with Supervisor and
 Production, and transfer reviewer-specific checks to Assurance. Back up and
@@ -52,15 +61,13 @@ Keep project specs outside the skill. No instructions, agent definitions
 or Markdown memory are rewritten. Legacy Copilot review remains selective;
 its tools and delegation rules do not apply to Hybrid.
 
-## First-task handoff
+## Managed first-task handoff
 
-The setup agent handles the CLI. Ask only for the user's goal and any
-necessary approvals. Offer a concrete suggestion they can accept with
-"yes". For example, if the project supports audio export, propose a
-checklist covering a successful export, an invalid destination and playback.
+Only after the user requests work, handle the CLI on their behalf.
+Use their goal and project-specific checks. Ask only for missing
+requirements and necessary approvals.
 Do not claim the runtime can inspect the project or execute those tests.
 
-Use the installed example as a schema reference, not as the live task.
 Prepare a new, non-sensitive spec in a private local file outside version
 control. Include the approved context needed for the task. Check it against
 the rules below. Pick a unique ID and retain the file and ID for resume.
@@ -71,7 +78,7 @@ the result or specific blocker, not just a command. If terminal access is
 unavailable, request it or provide a complete command using real values
 and an existing spec. Never suggest unverified model overrides.
 
-## Profiles and authority
+## Managed profiles and authority
 
 * The runtime reads `.github/agents/{supervisor,production,assurance}.agent.md`.
   Keep the single-line frontmatter format and routing unchanged. Tailor the
@@ -82,13 +89,12 @@ and an existing spec. Never suggest unverified model overrides.
   and assurance contexts using one configured local or LAN model. `minimal`
   uses the same sequential fresh-context transport; neither retains KV
   sessions. `local-only` explicitly routes all roles through that queue,
-  without claiming remote approval. `mock` is a deterministic marker
-  fixture for the example, not an evaluator for real work.
+  without claiming remote approval. `mock` is for maintainer tests only.
 * Parallel, remote-only and arbitrary provider profiles are unavailable.
   No provider installation, model loading, account switching or paid fallback.
 * Use trusted Pi settings and only inputs approved for disclosure. Hybrid
   sends objectives, identifiers, dependencies, checks, digest, results
-  and reviewer findings to Pi, not raw artifacts. Findings could quote
+  and reviewer findings to Pi, not raw artifacts by default. Findings could quote
   output. Pattern checks are not comprehensive secret detection. Never
   include credentials or private data. No shell, tool calls or source
   writes are granted to model output. Review locally before integrating.
@@ -96,7 +102,8 @@ and an existing spec. Never suggest unverified model overrides.
   a unique `id` (alphanumeric first, then alphanumeric, `_` or `-`, max 64),
   `objective`, integer `priority` (larger first among ready tasks), `depends`
   (earlier IDs), `checks` (1-16 criterion IDs mapped to `python` for
-  syntax only, `json` for Python JSON parsing, or `contains:literal`).
+  syntax only, `json` for Python JSON parsing, `contains:literal` or
+  `equals:literal` for exact text including whitespace).
   One artifact per task, up to 16,000 characters. These checks do not
   replace application tests. The user defines the DAG, the executive
   supplies strategy, then production receives accepted dependency text.
@@ -105,7 +112,23 @@ and an existing spec. Never suggest unverified model overrides.
   critical findings or exhausted fixes escalate for a blocking decision.
   Each task requires executive approval; success requires all tasks accepted.
 
-## Live validation
+Set `CESAR_BACKEND_PROFILE=reasoning` for local reasoning models that need
+12,288 output tokens instead of 4,096 and may wrap a JSON object in prose.
+The default is strict JSON. Truncated, empty or ambiguous responses are
+not accepted. Both modes allow up to 16,000 characters per objective,
+brief, reason or candidate and 512 per observation. The combined prompt
+still must fit the context budget.
+
+Local-only reviews include the candidate. For remote decisions, only with
+explicit approval for **all candidates in that invocation**, add
+`--share-candidate` to `run`. The option is not carried to later invocations.
+After an executive rejection of an independently approved candidate, use
+`python3 -B .github/cesar/cesar.py reopen --id RUN --task TASK` then repeat
+the original run with the same ID. Production gets the rejection reason;
+review is repeated. Attempts, deadline and usage do not reset. Do not create
+new IDs to bypass limits. Escalated failures require separate resolution.
+
+## Optional live validation (only on request)
 
 Baseline `2b3462c`: no discovered unit tests, memory sync/query CLI help
 available, Copilot CLI 1.0.125. Pi 1.9.0 reported Codex OAuth ready but
@@ -132,8 +155,8 @@ a cross-process inference cap; the Sitrails queue buffers telemetry.
    Prefer verified HTTPS or a secure tunnel. Require exact `/models` and nonstreaming
    `/chat/completions` model IDs. Run `python3 -B .github/cesar/cesar.py doctor --profile PROFILE`
    with the selected live profile.
-3. With authorization, repeat the smoke command with only the selected
-   live profile and a fresh ID. Inspect `status`, compare model and effort
+3. For a separately authorized task, use only the selected live profile.
+   Inspect `status`, compare model and effort
    with supported telemetry where available, verify server
    slots and memory. Run two distinct local-only IDs from two terminals
    and compare backend start/finish times with queue waits. Do not infer

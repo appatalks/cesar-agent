@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 SKILL = Path(__file__).resolve().parents[1] / "skills/cesar-hybrid"
 RUNTIME = SKILL.parents[1] / ".github/cesar"
+FIXTURE = Path(__file__).resolve().parent / "fixtures/marker.json"
 sys.path.insert(0, str(RUNTIME))
 sys.path.insert(0, str(SKILL / "scripts"))
 import cesar  # noqa: E402
@@ -28,7 +29,7 @@ class Hybrid(unittest.TestCase):
         self.queue = self.root / "queue.db"
         self.db = sqlite3.connect(self.root / "run.db")
         self.addCleanup(self.db.close)
-        self.spec = json.loads((SKILL / "example.json").read_text())
+        self.spec = json.loads(FIXTURE.read_text())
 
     def run_state(self):
         return cesar.Run(self.db, api.config("mock"), self.spec, self.queue)
@@ -360,16 +361,104 @@ with providers.permit(sys.argv[1],2):
         with api.permit(self.queue, 1):
             pass
 
+    def test_native_installs_only_host_roles(self):
+        install(
+            self.root,
+            True,
+            worker_model="Local (host)",
+            supervisor_model="Executive (host)",
+        )
+        agents = self.root / ".github/agents"
+        self.assertEqual(len(list(self.root.rglob("*.md"))), 3)
+        self.assertIn(
+            'model: "Local (host)"', (agents / "production.agent.md").read_text()
+        )
+        self.assertIn(
+            'model: "Executive (host)"', (agents / "supervisor.agent.md").read_text()
+        )
+        self.assertFalse((self.root / ".github/cesar").exists())
+        pi = self.root / "project"
+        pi.mkdir()
+        with self.assertRaises(ValueError):
+            install(pi, True, host="pi")
+        for _ in range(2):
+            install(pi, True, host="pi", worker_model="local/worker")
+        self.assertFalse((pi / ".github").exists())
+        self.assertIn("$ARGUMENTS", (pi / ".pi/prompts/cesar.md").read_text())
+        children = pi / ".pi/agents"
+        self.assertEqual(
+            {p.stem for p in children.iterdir()}, {"production", "assurance"}
+        )
+        self.assertIn('model: "local/worker"', (children / "production.md").read_text())
+        self.assertIn(
+            "tools: read, grep, find, ls\n", (children / "assurance.md").read_text()
+        )
+
+    def test_correct_without_reset_or_disclosure(self):
+        run = self.run_state()
+        original = cesar.mock
+
+        def reject(role, data):
+            if data.get("event") == "DECISION":
+                self.assertNotIn("candidate", data)
+                return dict(approve=False, reason="clarify marker")
+            return original(role, data)
+
+        with patch.object(cesar, "mock", reject):
+            run.execute(self.spec)
+        self.assertEqual(run.tasks["marker"]["state"], "BLOCKED")
+        self.run_state().reopen("marker")
+        resumed = self.run_state()
+        resumed.share_candidate = True
+        with patch.object(cesar, "mock", wraps=original) as dispatch:
+            resumed.execute(self.spec)
+        self.assertEqual(
+            dispatch.call_args_list[0].args[1]["executive_feedback"], "clarify marker"
+        )
+        self.assertEqual(dispatch.call_args.args[1]["candidate"], "ready")
+        self.assertEqual(resumed.budget["used"], 9)
+        self.assertEqual(resumed.tasks["marker"]["state"], "ACCEPTED")
+        with self.assertRaises(ValueError):
+            resumed.reopen("marker")
+
+    def test_reasoning_and_exact_checks(self):
+        wrapped = 'Answer: ```json\n{"text":"a } b"}\n```'
+        self.assertEqual(api.parse_packet(wrapped, True), {"text": "a } b"})
+        with self.assertRaises(ValueError):
+            api.parse_packet(wrapped)
+        for bad in ("", '{"text":"a"} {"text":"b"}', '{"text":'):
+            with self.assertRaises(ValueError):
+                api.parse_packet(bad, True)
+        checks = {"a": "equals:ready", "b": "contains:ready"}
+        cesar.validate([dict(self.spec[0], checks=checks)])
+        self.assertEqual(cesar.verify("not ready", checks), {"a": False, "b": True})
+        with patch.dict(os.environ, CESAR_BACKEND_PROFILE="reasoning"):
+            settings = api.config("local-only")
+        choice = dict(finish_reason="stop", message=dict(content=wrapped))
+        with patch.object(
+            api, "request", return_value=dict(model=settings["model"], choices=[choice])
+        ) as req:
+            self.assertEqual(
+                api.invoke(settings, self.queue, "production", {}, {}),
+                {"text": "a } b"},
+            )
+            self.assertEqual(req.call_args.args[1]["max_tokens"], 12288)
+            choice["finish_reason"] = "length"
+            with self.assertRaisesRegex(ValueError, "truncated"):
+                api.invoke(settings, self.queue, "production", {}, {})
+
     def test_preview_install_conflict(self):
         memory = self.root / ".agent-memory"
         memory.mkdir()
         (memory / "record.md").write_text("retain")
         (self.root / "AGENTS.md").write_text("local")
-        install(self.root)
+        install(self.root, mode="managed")
         self.assertFalse((self.root / ".github").exists())
-        install(self.root, True)
-        install(self.root, True)
+        install(self.root, True, mode="managed")
+        install(self.root, True, mode="managed")
         dest = self.root / ".github/skills/cesar-hybrid"
+        self.assertFalse((dest / "example.json").exists())
+        self.assertFalse((self.root / "tests").exists())
         subprocess.run(
             [
                 sys.executable,
@@ -379,7 +468,7 @@ with providers.permit(sys.argv[1],2):
                 "--profile",
                 "mock",
                 "--spec",
-                str(dest / "example.json"),
+                str(FIXTURE),
             ],
             cwd=self.root,
             env=dict(os.environ, HOME=str(self.root)),
@@ -388,7 +477,7 @@ with providers.permit(sys.argv[1],2):
         )
         (dest / "SKILL.md").write_text("local edits")
         with self.assertRaises(ValueError):
-            install(self.root, True)
+            install(self.root, True, mode="managed")
         self.assertEqual((self.root / "AGENTS.md").read_text(), "local")
         self.assertEqual((memory / "record.md").read_text(), "retain")
 
@@ -409,7 +498,7 @@ with providers.permit(sys.argv[1],2):
         self.assertEqual(run.tasks["marker"]["state"], "PENDING")
 
     def test_installed_dispatch_over_http(self):
-        install(self.root, True)
+        install(self.root, True, mode="managed")
         github = self.root / ".github"
         agents = github / "agents"
         for agent in agents.glob("*.agent.md"):
@@ -479,7 +568,7 @@ with providers.permit(sys.argv[1],2):
                     "--profile",
                     "local-only",
                     "--spec",
-                    str(github / "skills/cesar-hybrid/example.json"),
+                    str(FIXTURE),
                     "--id",
                 ]
                 jobs = [

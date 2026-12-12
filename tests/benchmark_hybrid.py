@@ -8,11 +8,11 @@ import time
 from contextlib import closing
 from pathlib import Path
 
-from test_hybrid import SKILL, api, cesar
+from test_hybrid import FIXTURE, api, cesar
 
 
 def benchmark():
-    spec = json.loads((SKILL / "example.json").read_text())
+    spec = json.loads(FIXTURE.read_text())
     samples = []
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)

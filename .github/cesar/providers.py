@@ -94,6 +94,10 @@ def config(profile):
         agents={role: revision(instructions(role)) for role in ROLES},
     )
     if profile != "mock":
+        backend = os.getenv("CESAR_BACKEND_PROFILE", "strict")
+        require(backend in ("strict", "reasoning"), "unknown backend profile")
+        if backend == "reasoning":
+            settings["reasoning_backend"] = True
         endpoint = os.getenv("CESAR_LOCAL_ENDPOINT", "http://127.0.0.1:8080/v1")
         model = os.getenv("CESAR_LOCAL_MODEL", "qwen4-local")
         local_address(endpoint)
@@ -325,6 +329,22 @@ def counters(metric, usage):
         }
 
 
+def parse_packet(text, tolerant=False):
+    require(isinstance(text, str) and text.strip(), "empty response")
+    if tolerant:
+        start = text.find("{")
+        require(
+            start >= 0 and not re.search(r"[\[\]}]", text[:start]),
+            "missing or ambiguous packet",
+        )
+        packet, end = json.JSONDecoder().raw_decode(text, start)
+        require(not re.search(r"[{}\[\]]", text[end:]), "ambiguous packet")
+    else:
+        packet = json.loads(text)
+    require(isinstance(packet, dict), "expected response object")
+    return packet
+
+
 def invoke(settings, queue, role, payload, metric):
     body = instructions(role)
     require(revision(body) == settings["agents"][role], "agent changed during run")
@@ -335,7 +355,9 @@ def invoke(settings, queue, role, payload, metric):
         + json.dumps(payload)
     )
     require(len(prompt) < 65536, "context budget exceeded")
-    if role == "supervisor" and "supervisor" in settings:
+    remote = role == "supervisor" and "supervisor" in settings
+    reasoning = settings.get("reasoning_backend", False) and not remote
+    if remote:
         text = executive(prompt, metric)
     else:
         metric["model"] = settings["model"]
@@ -347,7 +369,7 @@ def invoke(settings, queue, role, payload, metric):
                     model=settings["model"],
                     stream=False,
                     n=1,
-                    max_tokens=4096,
+                    max_tokens=12288 if reasoning else 4096,
                     messages=[dict(role="user", content=prompt)],
                 ),
             )
@@ -356,8 +378,8 @@ def invoke(settings, queue, role, payload, metric):
             )
             choice = result["choices"][0]
             require(choice["finish_reason"] in ("stop", "length"))
-        require(choice["finish_reason"] == "stop")
         counters(metric, result.get("usage"))
+        require(choice["finish_reason"] == "stop", "truncated response")
         text = choice["message"]["content"]
     require(isinstance(text, str))
-    return json.loads(text)
+    return parse_packet(text, reasoning)
