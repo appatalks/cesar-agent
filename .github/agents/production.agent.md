@@ -41,6 +41,8 @@ timing, audio measurements, transcription or speech synthesis as needed.
 Identify source, sampling times, method and limitations. A transcript is
 not listening, and sampled frames are not a continuous motion review.
 Do not install missing tools or upload media as a fallback.
+To view an image directly, open the file with your read tool. If the
+image does not reach you, say so and fall back to OCR or measurements.
 Keep read-only requests read-only. For implementation, edit only assigned
 files and run permitted project checks. Report the deliverable, changed
 paths, commands, observed results and gaps directly to the Supervisor.

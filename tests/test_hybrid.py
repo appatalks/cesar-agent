@@ -369,10 +369,15 @@ with providers.permit(sys.argv[1],2):
             lookup.assert_not_called()
             self.assertIn("text only", managed)
             native = "\n".join(media_summary("native"))
+            pi = "\n".join(media_summary("native", "pi"))
         self.assertIn("Speech recognition: whisper", native)
         self.assertIn("Speech synthesis: not detected", native)
         self.assertNotIn("/private/", native)
         self.assertIn("unverified", native)
+        self.assertIn("attach images to /cesar with an image-capable parent model", pi)
+        self.assertIn("Setup does not verify vision", pi)
+        self.assertIn("Workers view image files with read", native)
+        self.assertNotIn("/cesar", native)
 
     def test_project_tool_discovery_and_curated_routes(self):
         (self.root / "AGENTS.md").write_text("Use ComfyUI. Old: FFmpeg. Private notes.")
@@ -424,8 +429,14 @@ with providers.permit(sys.argv[1],2):
         for _ in range(2):
             install(pi, True, host="pi", worker_model="local/worker")
         self.assertFalse((pi / ".github").exists())
-        self.assertIn("$ARGUMENTS", (pi / ".pi/prompts/cesar.md").read_text())
+        prompt = (pi / ".pi/prompts/cesar.md").read_text()
+        self.assertIn("User objective: $ARGUMENTS", prompt)
+        self.assertIn("Use images attached to this Pi turn as direct evidence", prompt)
+        self.assertIn("missing or cannot be inspected, report the limitation", prompt)
+        self.assertIn("pass its workspace file path", prompt)
         children = pi / ".pi/agents"
+        for role in ("production", "assurance"):
+            self.assertIn("with your read tool", (children / f"{role}.md").read_text())
         self.assertEqual(
             {p.stem for p in children.iterdir()}, {"production", "assurance"}
         )

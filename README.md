@@ -97,6 +97,10 @@ for optional web access and offline behavior.
 For [media projects](skills/cesar-hybrid/references/operator.md#media-capabilities),
 the native installer lists local tool candidates without running them.
 Having a transcription tool does not mean an agent can hear audio directly.
+In Pi, attach a screenshot to the same message as `/cesar <objective>`
+to let an image-capable Supervisor inspect it directly. Production and
+Assurance view image files with their `read` tool when their model accepts
+images. Managed runs remain text only.
 
 Native installs seed `.cesar/engines.json` from project references. The
 [engine registry](skills/cesar-hybrid/references/operator.md#engine-registry)

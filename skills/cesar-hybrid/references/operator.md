@@ -100,6 +100,42 @@ local executable), **unavailable** (known restriction) or **unknown**.
 Reserve **verified** for direct evidence from that role and configuration.
 Do not start model calls or media tests during installation.
 
+### Supervisor vision in Pi
+
+1. Run `pi --list-models <model-id>` and check for `yes` in the `images`
+  column for your chosen provider. This is advertised support, not a live test.
+2. In an interactive Pi session, use `/model` to select that model. Type an
+  objective such as `/cesar Inspect the attached screenshot and report what's
+  visibly wrong. Don't edit anything.` Paste the image into the same message
+  with Pi's image-paste shortcut (`Ctrl+V` by default on Linux), then submit.
+3. To verify your route after setup, use a non-sensitive image and ask about a
+  visible detail you didn't describe in the prompt. If the image isn't
+  available, reattach it with a supported model or provide a text description.
+
+Only attach images approved for the active provider; Pi sends the attachment
+to that provider as part of the parent turn. Pasted attachments stay in the
+parent session and cannot be forwarded.
+
+### Worker vision
+
+Production and Assurance view images by opening workspace files with their
+`read` tool; Pi returns supported image files to models whose listing
+shows `images: yes`. The Supervisor passes the file path and
+question, not the pasted attachment. Check each worker model separately
+with `pi --list-models`; a text-only worker reports that it cannot see the
+image. Video and audio are not direct inputs. Production can extract frames
+or transcripts only with installed, approved local tools; speech recognition
+and synthesis tools such as Whisper or Chatterbox stay unverified until
+confirmed in that environment. Assurance has no shell, so it reviews the
+frames and transcripts that Production saves rather than running these tools.
+
+For an existing Pi install, generate the updated prompt and agents in an
+empty directory and merge their image instructions into your
+`.pi/prompts/cesar.md` and `.pi/agents/` files. The installer does not
+overwrite existing files.
+
+### Tool inventory
+
 Native preview and apply check common executable names on the installer's
 PATH without running them. This cannot detect every virtual environment,
 remote worker, model weight or host extension. Check effective permissions
