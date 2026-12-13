@@ -14,7 +14,7 @@ independently checks the result. No task files or run IDs are needed.
 |---|---|---|
 | [Supervisor](.github/agents/supervisor.agent.md) | Astra 6.3 via Pi Codex OAuth | Assign work, escalate, accept or block with adaptive reasoning |
 | [Production](.github/agents/production.agent.md) | Local Qwen4 | Research, implement, document and correct |
-| [Assurance](.github/agents/assurance.agent.md) | Same local Qwen4, fresh context | Independently test and review each revision |
+| [Assurance](.github/agents/assurance.agent.md) | Same local Qwen4, fresh context | Independently review completed milestone batches and fixes |
 
 Start with [AI Setup](#ai-setup). The reference models are not required
 for native use. After setup, select **supervisor** in VS Code or use
@@ -109,9 +109,13 @@ guides the three roles without launching engines or adding more agents.
 
 **Native:** Production can inspect files, edit within scope and run approved
 commands. Assurance has read-only tools and reports checks it cannot perform.
-The Supervisor requests sequential work and independent review. These are
-host policies, not a global queue or sandbox. Check host model overrides,
-permissions and backend limits before sharing data or running multiple jobs.
+The Supervisor batches related work and verification into a completed
+milestone before requesting independent review, not after every turn.
+Required gates and material risks can trigger earlier review. Findings are
+returned together for correction and a focused follow-up review before
+acceptance. These are host policies, not a global queue or sandbox. Check host
+model overrides, permissions and backend limits before sharing data or running
+multiple jobs.
 
 **Managed (optional):** The [runtime](.github/cesar/cesar.py) trades workspace
 tools for a persistent journal, enforced role transitions and serialized local

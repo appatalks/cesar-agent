@@ -29,6 +29,26 @@ Assurance is read-only. Native mode does not enforce cross-run serialization,
 durable budgets or a hard agent cap. If these are mandatory, require suitable
 host controls or use managed mode for compatible tasks.
 
+### Native review cadence
+
+Batch related implementation, tests, documentation and routine corrections
+into a completed milestone before handing it to Assurance. Turns, progress
+updates and intermediate drafts do not require independent review. Production
+can continue across sequential handoffs until the batch is ready.
+
+Review earlier for explicit user or project gates, or material risks that
+must be resolved before continuing. Never defer a required gate. Send the
+complete accumulated diff or artifact, acceptance criteria and verification
+evidence in one review packet. Consolidate findings into one correction batch,
+then review fixes and affected behavior before acceptance. Do not repeat
+reviews of accepted, unchanged work without new evidence. Later changes still
+need review before acceptance. Managed runtime transitions remain unchanged.
+
+Existing native installs retain their agent files when the installer is rerun.
+Merge these cadence instructions into the installed Supervisor and Assurance
+definitions (or the Pi Supervisor prompt and Assurance definition) to adopt
+them; reinstalling alone does not update existing files.
+
 ## Native research tools
 
 During setup, inspect existing host settings and project instructions for

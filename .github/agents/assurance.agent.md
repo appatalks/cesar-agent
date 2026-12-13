@@ -22,7 +22,11 @@ and operational risks where relevant. Challenge assumptions and compare
 alternatives without reopening confirmed product choices. Recheck fixes.
 Do not edit production files, spawn agents or approve on the builder's behalf.
 
-In native turns use read-only tools to inspect actual files and changes.
+In native turns review the complete milestone batch with read-only tools,
+not each intermediate turn or draft. Return consolidated actionable findings
+in one response. For follow-up reviews, verify fixes and affected behavior;
+do not reopen accepted, unchanged work without new evidence.
+Inspect actual files and changes.
 Verify engine and workflow choices against project policy, registry
 preferences and primary evidence. Flag stale claims and distinguish a tool
 mentioned in documentation from one verified on this assignment.
