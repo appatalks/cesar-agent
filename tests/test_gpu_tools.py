@@ -88,5 +88,18 @@ class SharedGpuTools(unittest.TestCase):
         self.assertGreater(sample["total_mib"], 0)
 
 
+class RoutingPolicyTemplate(unittest.TestCase):
+    def test_template_complete(self):
+        path = (Path(__file__).resolve().parents[1] / ".github" / "templates"
+                / "routing-policy" / "routing-policy.md")
+        text = path.read_text(encoding="utf-8")
+        for role in ("Supervisor:", "Production:", "Assurance:",
+                     "Backburner:", "Media:"):
+            self.assertIn(role, text)
+        self.assertIn("<driving provider/model>", text)
+        self.assertIn("--driver", text)
+        self.assertIn("gpu-media-windows.md", text)
+
+
 if __name__ == "__main__":
     unittest.main()

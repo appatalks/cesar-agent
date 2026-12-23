@@ -33,6 +33,9 @@ description: Set up native CESAR delegation in VS Code or Pi, or explicitly inst
    Resolve conflicts before `--apply`. Do not copy just this skill.
 3. Preserve host-specific role headers. Identify the project's actual
    workflows and apply the [domain guidance](references/operator.md#domain-responsibilities).
+   When the project's lanes or driving model differ from the reference, merge
+   the [routing policy template](../../.github/templates/routing-policy/routing-policy.md)
+   into the supervisor prompt.
    Do not assume coding-only scope, invent resource bans or grant new access.
    Distinguish temporary setup restrictions from ongoing project rules.
    Native mode uses the host's tools and model configuration, not the CLI.

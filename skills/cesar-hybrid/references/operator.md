@@ -173,6 +173,10 @@ for small jobs, Tier-2 full unload for large renders, remote lanes that keep
 working during a local window, and a bounded verification runbook before the
 first batch. [`scripts/gpu_window.py`](../scripts/gpu_window.py) and
 [`scripts/model_router.py`](../scripts/model_router.py) ship with this skill.
+The copyable policy fragment is the
+[routing policy template](../../.github/templates/routing-policy/routing-policy.md):
+merge it into the project's supervisor prompt at setup and re-check it
+whenever lanes or the driving model change.
 Measured numbers in the reference are host observations, not guarantees;
 re-measure per environment and keep the project's routing policy as a
 project decision.
