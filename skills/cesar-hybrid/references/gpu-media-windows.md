@@ -88,6 +88,45 @@ wall times on one host: `unload --wait 60` 1.2 s to a fully free card,
   workspace may re-claim it: check `nvidia-smi --query-compute-apps` before
   every batch and never interrupt another session's running job.
 
+## Availability scenarios
+
+Recorded lane policy (probe first; `scripts/model_router.py` implements it
+and names every stand-in). Role preferences:
+
+- **Supervisor:** the driving model; when its lane is down or declared
+  absent (`--driver none`), promote the first available of local, 3080, 2060.
+- **Production:** local, 3080, 2060.
+- **Assurance:** 3080, local, 2060 — a different card from Production when
+  possible; always a fresh context, only after Production settles.
+- **Backburner:** 2060, 3080, local.
+- **Media:** the local render card, fixed by policy.
+
+| # | Available | Supervisor | Production | Assurance | Backburner | Media (local card) |
+|---|---|---|---|---|---|---|
+| 1 | driver + local/3080/2060 | driver | local | 3080 | 2060 | window protocol, tier-2 for H3 |
+| 2 | no driver + 3 GPUs | local | local | 3080 | 2060 | window protocol, tier-2 for H3 |
+| 3 | driver + local/3080 | driver | local | 3080 | 3080 (stands in) | window protocol, tier-2 for H3 |
+| 4 | driver + local only | driver | local | local | local | window protocol, tier-2 for H3 |
+| 5 | local only | local | local | local | local | window protocol, tier-2 for H3 |
+| 6 | 3080 only | 3080 | 3080 | 3080 | 3080 | stalled — no render GPU |
+| 7 | 2060 only | 2060 | 2060 | 2060 | 2060 | stalled |
+
+Reading the matrix:
+
+- "Stands in" marks are shorthand in this table; the router sets
+  `substituted` and names the reason for every stand-in, and policy requires
+  naming it in the next report.
+- When Production shares the local card with media (rows 1–5), the GPU
+  window protocol serializes them: CPU-side work inside a window, renders
+  queue-and-wait, review after the window closes. A 503/409 from the local
+  endpoint during a window is expected, not a failure.
+- When one lane hosts several roles (rows 4–7), keep one writer at a time:
+  Production writes, Assurance reviews in a fresh context after it settles,
+  advisory work never overlaps a gate decision.
+- Media is the only role with no fallback: without the local card, video and
+  audio generation stall until it returns. A retired or remote backend does
+  not silently replace it.
+
 ## Bounded verification runbook
 
 Run this once per new environment before the first real batch. It is bounded:

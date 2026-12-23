@@ -11,9 +11,9 @@ This probes every ``strata-*`` provider in the host's Pi config
 (``~/.pi/agent/models.json``) and adds a local GPU read. It never mutates
 state, never dispatches, and never prints a secret, a private endpoint, or a
 model prompt. The endpoint, key and private address stay inside a ``-K -``
-curl config on stdin. Provider names encode the lane: a name containing
-``3080`` is the production/assurance lane, ``2060`` the advisory lane and
-``local`` the media-adjacent lane; rename your providers accordingly.
+curl config on stdin. Provider names encode the lane: ``local`` is the
+production-priority card, ``3080`` the assurance-priority lane and ``2060``
+the advisory lane; rename your providers accordingly.
 
 Contract -- the routing decision belongs to the driving model (Astra by
 default). This tool only reports availability and a suggested routing so that
@@ -28,8 +28,11 @@ Output (JSON) fields::
     routing     role -> {provider, model, substituted, reason}
     notes       human-readable caveats (never secrets)
 
-Roles: astra (drives), production, assurance, backburner, media. The media role
-is the local render GPU and is not probed over HTTP; it is fixed by policy.
+Roles: supervisor (the driving model; promote a lane when it is down or
+absent), production, assurance, backburner, media. The media role is the
+local render GPU and is not probed over HTTP; it is fixed by policy.
+``--driver`` re-points the supervisor lane (default ``openai-codex``); the
+recorded lane preferences live in ``recommend``'s docstring.
 """
 
 from __future__ import annotations
@@ -284,38 +287,70 @@ def _status_exit(status: str) -> int:
 
 
 def recommend(providers: dict[str, dict[str, object]], status: dict[str, str],
-              gpu: dict[str, object], listed: dict[str, list[str]] | None = None) -> dict[str, object]:
-    """Suggest a routing per role from live availability. Never spends money."""
+              gpu: dict[str, object], listed: dict[str, list[str]] | None = None,
+              driver: str = "openai-codex") -> dict[str, object]:
+    """Suggest a routing per role from live availability. Never spends money.
+
+    Recorded lane preferences (probe first; every stand-in is named):
+      supervisor  the driving model; when its lane is down or declared
+                  absent, promote the first available of local, 3080, 2060
+      production  local, 3080, 2060
+      assurance   3080, local, 2060 (a different card from Production when
+                  possible; always a fresh context, after Production settles)
+      backburner  2060, 3080, local
+      media       the local render card, fixed by policy
+    """
     up = {name for name, s in status.items() if s == "available"}
-    remote = sorted(n for n in up if "3080" in n)
-    advisory = sorted(n for n in up if "2060" in n)
-    local_up = sorted(n for n in up if "local" in n)
+    g_local = sorted(n for n in up if "local" in n)
+    g_3080 = sorted(n for n in up if "3080" in n)
+    g_2060 = sorted(n for n in up if "2060" in n)
     render_busy = bool(gpu.get("render_busy"))
 
-    def pick(order: list[str], note: str) -> tuple[str, str, str]:
-        for name in order:
-            if name in up:
-                return name, str(providers[name]["model_id"]), ""
+    def route(groups: list[list[str]], note: str) -> tuple[str, str, str]:
+        for gi, group in enumerate(groups):
+            for name in group:
+                if name in up:
+                    reason = ""
+                    if gi:
+                        head = groups[0][0] if groups[0] else "preferred lane"
+                        reason = f"{head} unavailable; {name} stands in"
+                    return name, str(providers[name]["model_id"]), reason
         return "", "", note
 
     routing: dict[str, object] = {}
-    routing["astra"] = {"provider": "openai-codex", "model": "gpt-6.3-astra",
-                        "substituted": False, "reason": "driving model; user-selected default"}
-    prod_name, prod_model, prod_note = pick(remote, "no remote 3080 available")
-    if not prod_name and local_up:
-        prod_name, prod_model = local_up[0], str(providers[local_up[0]]["model_id"])
-        prod_note = "3080 down; local Strata substituted"
-    routing["production"] = {"provider": prod_name, "model": prod_model,
-                             "substituted": bool(prod_note), "reason": prod_note}
-    ass_name, ass_model, ass_note = pick(remote, "no remote 3080 available")
-    if not ass_name and local_up:
-        ass_name, ass_model = local_up[0], str(providers[local_up[0]]["model_id"])
-        ass_note = "3080 down; local Strata substituted"
-    routing["assurance"] = {"provider": ass_name, "model": ass_model,
-                            "substituted": bool(ass_note), "reason": ass_note}
-    bb_name, bb_model, bb_note = pick(advisory + local_up, "no advisory route available")
-    routing["backburner"] = {"provider": bb_name, "model": bb_model,
-                             "substituted": bool(bb_note), "reason": bb_note}
+    if driver in ("", "none", None):
+        name, model, reason = route([g_local, g_3080, g_2060],
+                                    "no lane available to promote")
+        routing["supervisor"] = {"provider": name, "model": model,
+                                 "substituted": bool(name),
+                                 "reason": reason or "no driving model; promoted "
+                                           "first available lane"}
+    elif driver in up:
+        routing["supervisor"] = {"provider": driver,
+                                 "model": str(providers[driver]["model_id"]),
+                                 "substituted": False,
+                                 "reason": "driving model; lane probed up"}
+    elif driver not in providers:
+        routing["supervisor"] = {"provider": driver, "model": "",
+                                 "substituted": False,
+                                 "reason": "driving model; host fact, not a probed "
+                                           "lane; re-point with --driver when it changes"}
+    else:
+        name, model, reason = route([g_local, g_3080, g_2060],
+                                    "no lane available to promote")
+        routing["supervisor"] = {"provider": name, "model": model,
+                                 "substituted": bool(name),
+                                 "reason": reason or f"{driver} down; promoted "
+                                           "first available lane"}
+    prod = route([g_local, g_3080, g_2060], "no inference provider available")
+    routing["production"] = {"provider": prod[0], "model": prod[1],
+                             "substituted": bool(prod[2]), "reason": prod[2]}
+    ass = route([g_3080, g_local, g_2060], "no assurance lane available")
+    routing["assurance"] = {"provider": ass[0], "model": ass[1],
+                            "substituted": bool(ass[2]), "reason": ass[2]}
+    bb = route([g_2060, g_3080, g_local], "no advisory route available")
+    routing["backburner"] = {"provider": bb[0], "model": bb[1],
+                             "substituted": bool(bb[2]), "reason": bb[2]}
     routing["media"] = {"provider": "local-rtx5070", "model": "h3/ace-step",
                         "substituted": False,
                         "reason": "render GPU fixed; single-GPU policy"
@@ -329,6 +364,10 @@ def recommend(providers: dict[str, dict[str, object]], status: dict[str, str],
             notes.append(f"{name}: {s}")
     if render_busy:
         notes.append("local render GPU busy: keep local Strata off until the render settles")
+    if routing["production"]["provider"] in g_local:
+        notes.append("production shares the local card with media: GPU window "
+                     "protocol, one media worker at a time, CPU-side work inside "
+                     "a window and review after it")
     if not up:
         notes.append("no inference provider available; only the driving model can act")
     notes.append("openai paid API is opt-in only; never suggested automatically")
@@ -338,6 +377,9 @@ def recommend(providers: dict[str, dict[str, object]], status: dict[str, str],
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="CESAR model router (read-only).")
     parser.add_argument("--quiet", action="store_true", help="one summary line on stdout")
+    parser.add_argument("--driver", default="openai-codex",
+                        help="the driving model's provider (supervisor lane); "
+                             "pass 'none' when no driving model is available")
     args = parser.parse_args(argv)
     try:
         providers = read_providers(Path.home())
@@ -351,7 +393,7 @@ def main(argv: list[str] | None = None) -> int:
     status, listed = probe(providers)
     gpu = local_gpu()
     result = {"providers": status, "listed": listed, "local_gpu": gpu}
-    result.update(recommend(providers, status, gpu, listed))
+    result.update(recommend(providers, status, gpu, listed, driver=args.driver))
     if args.quiet:
         up = sorted(n for n, s in status.items() if s == "available")
         print(f"available: {', '.join(up) if up else 'none'}; render_busy={gpu.get('render_busy')}")
