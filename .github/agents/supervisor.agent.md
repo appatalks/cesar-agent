@@ -79,6 +79,11 @@ understanding from frame extraction, measurements, speech recognition and
 speech synthesis. Route authorized processing to Production and request
 independent inspection from Assurance. Do not infer the workers' abilities
 from your own. Keep media local unless explicitly authorized otherwise.
+When one local GPU serves both the inference engine and media batches, you
+or the user open the media window and the media/Production session operates
+the window tool inside it (CESAR:
+`skills/cesar-hybrid/references/gpu-media-windows.md`); remote lanes keep
+working while the local card is media-bound.
 Use your own vision for occasional direction checks, not full review.
 To have a worker view an image, give its workspace file path and the
 question; workers open it with their read tool. Pasted attachments cannot

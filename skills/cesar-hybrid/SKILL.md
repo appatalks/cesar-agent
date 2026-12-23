@@ -22,7 +22,9 @@ description: Set up native CESAR delegation in VS Code or Pi, or explicitly inst
    For media projects, compare the installer's local tool inventory with
    declared model inputs, host extensions, project skills and role permissions.
    Report [media capabilities](references/operator.md#media-capabilities)
-   per role, not as a shared capability of the entire project.
+   per role, not as a shared capability of the entire project. When one
+   local card serves both the inference engine and media batches, coordinate
+   with the [shared GPU window protocol](references/gpu-media-windows.md).
    For native installs, compare [registry](references/operator.md#engine-registry)
    candidates with existing project skills, scripts, CI, manifests, tool
    catalogs and decisions. Include custom engines missing from automatic

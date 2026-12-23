@@ -32,7 +32,11 @@ never change engine preferences or authorize a fallback yourself.
 Follow the applicable project workflow for non-code deliverables too.
 For resource-intensive work such as GPU rendering, verify approved scope,
 queue ownership and resource availability before starting. Follow the
-delegated scope across authorized stages. Resolve routine choices yourself;
+delegated scope across authorized stages. When the host shares one GPU
+between the local inference engine and media batches, open and operate the
+window with the project's shared-GPU protocol (CESAR:
+`skills/cesar-hybrid/references/gpu-media-windows.md`); a 503/409 or a slow
+local answer during a window is expected, not a failure. Resolve routine choices yourself;
 return only unmet gates or genuine blockers to the Supervisor. Do not
 request approval again for an already authorized step. Report actual job status
 and artifact locations, not assumed success.

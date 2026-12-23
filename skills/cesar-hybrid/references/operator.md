@@ -164,6 +164,19 @@ default. Note whether evidence covers actual playback, a transcript, frames
 or timing measurements. Speech synthesis is output, not evidence of hearing.
 Managed mode accepts text only. Missing media support need not block setup.
 
+## Shared local GPU windows
+
+When one local GPU serves both the inference engine and media batches
+(audio, video, asset generation), coordinate with the
+[GPU media windows protocol](gpu-media-windows.md): Tier-1 elastic shrink
+for small jobs, Tier-2 full unload for large renders, remote lanes that keep
+working during a local window, and a bounded verification runbook before the
+first batch. [`scripts/gpu_window.py`](../scripts/gpu_window.py) and
+[`scripts/model_router.py`](../scripts/model_router.py) ship with this skill.
+Measured numbers in the reference are host observations, not guarantees;
+re-measure per environment and keep the project's routing policy as a
+project decision.
+
 ## Domain responsibilities
 
 Use project instructions, applicable skills and explicit user decisions
