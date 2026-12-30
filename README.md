@@ -158,8 +158,7 @@ admission barrier](docs/fleet-native-live.json): approved snapshot, drain, unloa
 one H3 execution, verified release, exact-model restore and reopened inference.
 It protects that Strata service, not arbitrary GPU programs. Unknown outcomes
 stay fenced; there is no automatic recovery or blanket production approval.
-See the [release scope](docs/fleet-release-checklist.md) and the
-[copyable production-video continuation prompt](docs/continue-production-video.md).
+See the [release scope](docs/fleet-release-checklist.md).
 
 **Inspect an existing local WAV** (read-only, no uploads or external tools):
 

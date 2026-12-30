@@ -106,7 +106,7 @@
   "final_bounded_release_review": {
     "run": "12660823-399e-4a36-950e-c9687160e0a4",
     "reviewer": "Astra",
-    "scope": "Native evidence, release checklist, verification record and production continuation prompt",
+    "scope": "Native evidence, release checklist and verification record",
     "verdict": "OK for bounded release, not universal autonomous management; no issues found"
   },
   "commit_and_push": "Explicitly authorized after successful checks; consult Git for the final revision and publication status"

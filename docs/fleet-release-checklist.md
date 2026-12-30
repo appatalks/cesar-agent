@@ -5,8 +5,7 @@ and H3 media, two-GPU music concurrency, three inference routes and native-gated
 H3 orchestration on the 3080 have passed qualification. The user approved
 keeping the tested 3080 change and committing/pushing after verification.
 Existing production projects remain unchanged; their gates and custom profiles
-are not replaced. See [native live evidence](fleet-native-live.json) and the
-[production continuation prompt](continue-production-video.md).
+are not replaced. See [native live evidence](fleet-native-live.json).
 
 ## Usable now
 

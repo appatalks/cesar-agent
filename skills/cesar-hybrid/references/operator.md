@@ -173,8 +173,7 @@ not send an unguarded reload or retry on another endpoint.
 
 This remains a **restricted text-only** workflow. For an existing film, keep
 its project runner, inputs and gates; do not feed a production queue into this
-command as a bypass. The [continuation prompt](../../../docs/continue-production-video.md)
-keeps that distinction explicit.
+command as a bypass.
 
 No automatic service restart or boot policy was installed. Private original and
 replacement launch records are retained under the approved maintenance directory.
