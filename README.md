@@ -1,239 +1,99 @@
 <p align="center">
-	<img src="assets/cesar-agent.png" alt="CESAR and reviewer workflow" width="100%">
+  <img src="assets/cesar-agent.png" alt="CESAR Supervisor, Production and Assurance workflow" width="100%">
 </p>
 
 # CESAR Agent
 
 **Collaborative Engineering Surface for Agentic Refinement**
 
-**CESAR uses your coding tool's native agents by default.** Describe the
-outcome in chat. The Supervisor delegates to Production, then Assurance
-independently checks the result. No task files or run IDs are needed.
+CESAR coordinates your coding tool's native agents for software and media
+production. Describe the outcome in chat; a supervisor delegates the work and
+an independent reviewer checks the result.
 
-| Agent | Reference configuration | Authority |
-|---|---|---|
-| [Supervisor](.github/agents/supervisor.agent.md) | Astra 6.3 via Pi Codex OAuth | Assign work, escalate, accept or block with adaptive reasoning |
-| [Production](.github/agents/production.agent.md) | Local Qwen4 | Research, implement, document and correct |
-| [Assurance](.github/agents/assurance.agent.md) | Same local Qwen4, fresh context | Independently review completed milestone batches and fixes |
+| Role | Responsibility |
+| --- | --- |
+| [Supervisor](.github/agents/supervisor.agent.md) | Plan, delegate, resolve blockers and accept milestones. |
+| [Production](.github/agents/production.agent.md) | Research, implement, test and correct within the approved scope. |
+| [Assurance](.github/agents/assurance.agent.md) | Independently review completed milestones in a fresh context. |
 
-Start with [AI Setup](#ai-setup). The reference models are not required
-for native use. After setup, select **supervisor** in VS Code or use
-`/cesar` in Pi. For example:
-
-> Review this project's documentation against the code. Recommend three
-> improvements with file references. Don't edit anything.
+Use your approved models and tools. Existing project instructions, permissions,
+routing and approval gates remain authoritative; CESAR does not grant new authority.
 
 ## Install
 
-From a pinned checkout with Python 3.11+, preview **one** installation
-below. Repeat the chosen command with `--apply` after review. Setup does
-not start a task, run tests or change your login.
+From a reviewed, pinned checkout with **Python 3.11+**, preview one setup:
 
 ```sh
 setup=skills/cesar-hybrid/scripts/install.py
-# Native VS Code: use the exact model names registered in your editor.
-python3 -B "$setup" /path/to/project --host vscode --supervisor-model "Supervisor model" --worker-model "Worker model"
-# Native Pi with pi-subagents: the current session is Supervisor.
+
+# VS Code: use model names registered in your editor.
+python3 -B "$setup" /path/to/project --host vscode \
+  --supervisor-model "Supervisor model" --worker-model "Worker model"
+
+# Pi with pi-subagents: the current parent session is Supervisor.
 python3 -B "$setup" /path/to/project --host pi --worker-model provider/model
-# Optional managed runtime for audited text artifacts (Linux).
-python3 -B "$setup" /path/to/project --mode managed
 ```
 
-See the [operator guide](skills/cesar-hybrid/references/operator.md) for
-migration, configuration, verification and recovery. The original Copilot
-pair is preserved as [inactive templates](.github/templates/legacy).
-For legacy-only use, restore both without the `.example` suffix in a
-separate checkout's `.github/agents/` instead of the Hybrid definitions.
+Review the preview, then repeat with `--apply`. Existing conflicting files are
+not overwritten. Setup does not launch jobs, install providers or change logins.
+See the [operator guide](skills/cesar-hybrid/references/operator.md) for separate
+worker/reviewer pins, upgrades and the optional managed text-only runtime.
 
-## AI Setup
+### AI-assisted setup
 
-Open your project in your preferred coding tool and paste this prompt.
-If you're unsure which setup to use, ask the agent to recommend one.
+Alternatively, open the target project and give your agent this instruction:
+
+> Install CESAR using a separate pinned checkout of
+> https://github.com/appatalks/cesar-agent. Follow
+> `skills/cesar-hybrid/SKILL.md`, prefer my tool's native agents, and preview before
+> applying. Preserve existing work, customizations, permissions and approval
+> gates. Ask about missing model choices. Do not run jobs, tests, commit or push.
+> Summarize the setup and stop.
+
+## Use
+
+In VS Code, select **supervisor**. In Pi, choose your supervisor model and use
+`/cesar`:
 
 ```text
-Install and configure CESAR Hybrid in this project, then stop.
-
-Briefly inspect project instructions and configuration for my coding tool,
-conventions and model preferences. Prefer native delegation in my existing
-tool. Use --host vscode with registered model names or --host pi with
-the configured provider/model for both workers. If my host or model is
-unsupported, explain the gap. Ask about essential choices in one message.
-Do not switch to --mode managed unless I choose it.
-
-Use a separate pinned checkout of https://github.com/appatalks/cesar-agent.
-Follow skills/cesar-hybrid/SKILL.md. Preview the installer, then apply if
-conflict-free. Preserve my work, instructions and memory. Adapt the three
-roles to the project's actual workflows, not just coding. Map domain
-direction to Supervisor, authorized execution to Production and artifact
-review to Assurance. Preserve existing permissions, routing, resource
-ownership and approval gates. Don't invent blanket restrictions or turn
-a one-task approval into standing access. Report conflicts explicitly.
-Check configured tools separately for the Supervisor and workers. Include
---web only when web research is permitted and supported by the native
-host and workers. Don't install extensions or broaden access automatically.
-Report any capability gaps together without blocking unrelated setup.
-Use existing project skills, scripts, manifests and decisions to identify
-known tools and preferred workflows. Review the native engine registry
-scaffold, include custom tools and preserve existing routing preferences.
-Never assume a tool is approved or available just because it's mentioned.
-For media projects, summarize each role's advertised vision, video, audio,
-speech recognition and speech synthesis capabilities. Separate direct
-model support from local tools and mark unverified capabilities clearly.
-Keep secrets and machine settings out of Git.
-
-Do not run diagnostics, tests, models, project reviews or sample tasks.
-Do not create task specs, patch the runtime, substitute providers, commit
-or push. If blocked, report the issue rather than retrying. Summarize what
-was installed and any missing configuration. Wait for my next request.
+/cesar Review this project's documentation against the code. Recommend three
+improvements with file references. Don't edit anything.
 ```
 
-## Workflow
+For ongoing work, identify the saved checkpoint and next approved objective.
+Production completes a coherent milestone before Assurance reviews it, unless
+a project gate requires earlier review. Keep durable project memory in
+versioned Markdown; treat retrieved summaries as evidence to verify.
 
-The Supervisor can look up current techniques and delegate deeper research,
-experiments and implementation to Production. Assurance checks the evidence.
-See [native research tools](skills/cesar-hybrid/references/operator.md#native-research-tools)
-for optional web access and offline behavior.
+## Optional: CESAR Fleet
 
-For [media projects](skills/cesar-hybrid/references/operator.md#media-capabilities),
-the native installer lists local tool candidates without running them.
-Having a transcription tool does not mean an agent can hear audio directly.
-In Pi, attach a screenshot to the same message as `/cesar <objective>`
-to let an image-capable Supervisor inspect it directly. Production and
-Assurance view image files with their `read` tool when their model accepts
-images. Managed runs remain text only.
+Fleet adds Linux/NVIDIA tooling for:
 
-Native installs seed `.cesar/engines.json` from project references. The
-[engine registry](skills/cesar-hybrid/references/operator.md#engine-registry)
-records preferred tools by task, resource needs and lessons learned. It
-guides the three roles without launching engines or adding more agents.
+- Pinned inference endpoints, GPU discovery and placement previews.
+- ACE-Step music generation and concurrent jobs on approved endpoints.
+- Restricted H3 video generation and handoff to a project's existing gated runner.
+- Verified artifact return, local WAV inspection and saved-result resume.
+- Native Strata admission and H3 model windows on the exact reviewed integration.
 
-**Optional GPU fleet preview (Linux/NVIDIA):** [Discover GPUs and coordinate
-Pi and foreground jobs](skills/cesar-hybrid/references/operator.md#gpu-fleet-preview)
-across cooperating sessions. Run `python3 -B skills/cesar-hybrid/scripts/fleet.py discover`
-for local inventory or add `--ssh ALIAS` for a trusted node. The installer
-does not start services or change Pi providers. [Separate versioned Fleet installs](skills/cesar-hybrid/references/operator.md#install-or-upgrade-fleet-tools-separately)
-can be previewed and staged without changing projects. Remote discovery is read-only;
-there is no automatic GPU model switching. Media dispatch and retrieval require
-explicit approval. The opt-in
-[Pi route preview](skills/cesar-hybrid/references/operator.md#preview-native-pi-routes-without-dispatch)
-adds `/cesar-routes` to inspect model selections and worker tools without
-starting a job or changing the selected director. See the
-[Fleet production guide](docs/fleet.md) for supported behavior, safety boundaries,
-installation and regression-test commands. Experiments and session evidence stay
-outside the production tree.
+Fleet is installed separately. Preview is the default; execution requires
+explicit approval. Unknown work is not automatically replayed, and a service
+gate does not control arbitrary GPU programs or replace creative approvals.
+Inference-only endpoints do not require SSH.
 
-**Dedicated GPU endpoints:** use `fleet.py bind-endpoint` to associate an
-endpoint and exact model with a registered GPU, then `fleet.py plan --endpoint`
-to check that card without falling back to another one. [Setup and limits](skills/cesar-hybrid/references/operator.md#dedicated-gpu-endpoints).
-Ordinary inference-only routes still need no SSH or GPU registration. For several
-independent jobs and GPUs, `fleet.py plan-batch` previews one parallel wave;
-see [multi-GPU placement](skills/cesar-hybrid/references/operator.md#preview-a-multi-gpu-wave). It does not reserve or launch work.
+## Documentation
 
-**Real ACE-Step workflow:** `fleet.py media ace-generate` supports a restricted
-one-shot approved request with private submission records and no uncertain
-replay. `ace-status` and `ace-fetch` observe/retrieve existing tasks. Default is
-an offline preview; see [operator usage](skills/cesar-hybrid/references/operator.md#submit-an-approved-direct-ace-step-request-once).
-Returned WAVs are checked and published without overwriting existing files.
+- [Operator guide](skills/cesar-hybrid/references/operator.md) — setup, routing, permissions and recovery.
+- [Fleet guide](docs/fleet.md) — commands, installation and regression tests.
+- [Project handoff and parallel music](docs/fleet-project-and-admission.md).
+- [Native Strata integration](docs/fleet-native-maintenance.md).
+- [Release checklist and limits](docs/fleet-release-checklist.md).
+- [Optional memory index](.github/templates/agent-memory/sqlite) and [legacy agent templates](.github/templates/legacy).
 
-**Direct H3 video:** `fleet.py media h3-generate` previews a restricted text-only
-job on a prepared local WanGP installation. `--apply` launches once; `--resume`
-only verifies and publishes a saved MP4. See
-[setup and limits](skills/cesar-hybrid/references/operator.md#run-a-restricted-direct-local-h3-job).
-Production queues retain their own locks, selections, references and custom VAEs.
-
-**Project handoff and parallel music:** `media h3-project` invokes the reviewed
-project's existing gated runner; `media ace-wave` submits independent approved
-jobs concurrently to distinct declared ACE devices. Both preview by default and
-never replay uncertain jobs. See the [runbook and qualification limits](docs/fleet-project-and-admission.md).
-Parallel dispatch requires independently prepared, approved endpoints; successful
-collection is not proof of backend settlement or GPU release.
-
-**Native Strata model windows:** `media h3-window` uses a separately installed
-[service-side admission barrier](docs/fleet-native-maintenance.md): approved snapshot, drain, unload,
-one H3 execution, verified release, exact-model restore and reopened inference.
-It requires the exact reviewed integration and protects that Strata service,
-not arbitrary GPU programs. Unknown outcomes
-stay fenced; there is no automatic recovery or blanket production approval.
-See the [release scope](docs/fleet-release-checklist.md).
-
-**Inspect an existing local WAV** (read-only, no uploads or external tools):
-
-```sh
-python3 -B skills/cesar-hybrid/scripts/fleet.py media inspect-wav --input mix.wav
-```
-
-Reports duration, channel levels, digital silence, full-scale samples and a file
-digest. See [WAV checks](skills/cesar-hybrid/references/operator.md#local-wav-checks)
-for formats and optional rejection criteria. No GPU or SSH access is needed.
-
-**Try a Fleet CPU workflow** (from this checkout, with ffmpeg on the worker):
-
-```sh
-out=$(mktemp -d)
-python3 -B skills/cesar-hybrid/scripts/fleet.py media silence \
-  --project demo --job gap-1 --output "$out/gap.wav"
-```
-
-This previews a 100 ms silent WAV. Repeat with `--apply` to create it and
-save a private return record, or `--resume` to verify or restore a previously
-returned WAV without running the worker again. See [SSH execution and recovery](skills/cesar-hybrid/references/operator.md#restricted-synthetic-audio-and-artifact-return).
-
-**Native:** Production can inspect files, edit within scope and run approved
-commands. Assurance has read-only tools and reports checks it cannot perform.
-The Supervisor batches related work and verification into a completed
-milestone before requesting independent review, not after every turn.
-Required gates and material risks can trigger earlier review. Findings are
-returned together for correction and a focused follow-up review before
-acceptance. These are host policies, not a global queue or sandbox. Check host
-model overrides, permissions and backend limits before sharing data or running
-multiple jobs.
-
-**Managed (optional):** The [runtime](.github/cesar/cesar.py) trades workspace
-tools for a persistent journal, enforced role transitions and serialized local
-requests across managed runs. It accepts structured tasks and returns text
-artifacts. The default [budget](skills/cesar-hybrid/references/operator.md#iteration-safeguards)
-is 100 calls or four hours. It does not govern native agents.
-
-## Context And Memory
-
-Every material handoff uses a compact context packet: goal, decision, direct evidence, current state, assumptions and gaps, confidence, scope, and retrieval provenance. The receiving agent treats summaries and memory retrieval as leads to verify, not as ground truth.
-
-Start new projects with versioned Markdown records. When retrieval needs grow, choose the smallest useful layer:
-
-| Need | Recommended option |
-|---|---|
-| Small or new project | Files in `.agent-memory/records/` |
-| Local full-text search | Optional [SQLite FTS5 index](.github/templates/agent-memory/sqlite) |
-| Vocabulary mismatch | Vector retrieval with record and source IDs |
-| Repeated multi-hop questions | Graph retrieval derived from the same records and relationships |
-
-Markdown records remain authoritative. Indexes, vectors, and graph stores are derived retrieval layers that must return source references, query details, freshness, conflicts, omissions, and failures.
-
-## Customize
-
-Adapt the instruction bodies for your domain, keeping routing and permissions
-intact. Use a new run ID after changes. Do not add specialist agents.
-
-| Role | Production and Assurance emphasis |
-|---|---|
-| Teacher | Readable examples, clear naming, and pedagogical fit. |
-| Security Researcher | Threat modeling, exploitability, and adversarial test coverage. |
-| Accountant | Data integrity, auditability, decimal precision, and financial edge cases. |
-| Microsoft Support | Compatibility, diagnostics, supportability, and actionable error messages. |
-| GitHub Sales | Demo readiness, customer-facing polish, and presentation risk. |
-
-Any role or domain works; use the language your team already uses.
-
-## License
+## License and credits
 
 Released under the [MIT License](LICENSE).
-
----
-
-## Built With Eva-Agent
-
-This project was created with technology developed in [Eva-Agent](https://github.com/appatalks/eva-agent/).
+Built with technology developed in [Eva-Agent](https://github.com/appatalks/eva-agent/).
 
 <p align="center">
-	<a href="https://github.com/appatalks/eva-agent/"><img src="assets/Built_with_Eva-Agent.png" alt="Built with Eva-Agent technology" width="72%"></a>
+  <a href="https://github.com/appatalks/eva-agent/"><img src="assets/Built_with_Eva-Agent.png" alt="Built with Eva-Agent technology" width="72%"></a>
 </p>
