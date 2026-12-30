@@ -1,0 +1,23 @@
+[
+  {
+    "model_type": "minimax_h3_ref2va",
+    "config": "int8,bf16",
+    "prompt": "subject_definitions:\nA red sphere and a blue cube are synthetic geometric objects; no people or references.\nsummary:\nA red sphere moves slowly beside a stationary blue cube in one fixed-camera technical test.\nretention_analysis:\nThe geometric objects retain their shape and color throughout.\ndetailed_description:\nOne continuous studio shot against a neutral gray background. The camera remains fixed. The red sphere moves gently from left to right; the blue cube remains still. No cuts, words, faces or text.\noverall_soundscape:\nA quiet continuous electronic hum.\nnon_diegetic_music:\nNone.",
+    "negative_prompt": "",
+    "seed": 12345,
+    "resolution": "256x256",
+    "video_length": 107,
+    "num_inference_steps": 1,
+    "guidance_phases": 1,
+    "guidance_scale": 1.0,
+    "flow_shift": 12.0,
+    "sample_solver": "euler",
+    "image_mode": 0,
+    "video_prompt_type": "",
+    "audio_prompt_type": "",
+    "prompt_enhancer": "",
+    "skip_steps_cache_type": "",
+    "activated_loras": [],
+    "output_filename": "synthetic-h3.mp4"
+  }
+]

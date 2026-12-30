@@ -1,0 +1,71 @@
+{
+  "scope": "Explicit authorization to test three GPU inference routes and use Astra for review; synthetic inputs only, no deployment",
+  "utc": "2026-12-30T17:54:00.554428+00:00",
+  "state": "passed",
+  "fixtures": ["tests/fixtures/fleet_three_inference.py", "tests/fixtures/fleet_three_sdk.mjs"],
+  "bounds": {
+    "requests_per_route": 3,
+    "total_inference_requests": 9,
+    "max_output_tokens_each": 32,
+    "max_retries": 0,
+    "request_deadline_seconds": 45,
+    "prompt": "Reply with READY only.",
+    "temperature": 0,
+    "thinking_enabled": false,
+    "model_controls": false,
+    "fallback": false
+  },
+  "raw_nonstream": {
+    "overlapping_request_intervals": true,
+    "same_instances_ready_with_no_admitted_or_queued_work_afterward": true,
+    "jobs": [
+      {"provider": "strata-local-rtx5070", "start_s": 0.003034, "end_s": 0.119666, "model_match": true, "finish_reason": "stop", "content_is_ready": true},
+      {"provider": "strata-remote-rtx3080", "start_s": 0.002976, "end_s": 0.235235, "model_match": true, "finish_reason": "stop", "content_is_ready": true},
+      {"provider": "strata-remote-rtx2060", "start_s": 0.003067, "end_s": 0.620509, "model_match": true, "finish_reason": "stop", "content_is_ready": true}
+    ]
+  },
+  "raw_sse": {
+    "overlapping_request_intervals": true,
+    "same_instances_ready_with_no_admitted_or_queued_work_afterward": true,
+    "jobs": [
+      {"provider": "strata-local-rtx5070", "start_s": 0.002237, "end_s": 0.036967, "model_match": true, "finish_reason": "stop", "done_marker": true, "sse_frames": 4, "content_is_ready": true},
+      {"provider": "strata-remote-rtx3080", "start_s": 0.002268, "end_s": 0.072771, "model_match": true, "finish_reason": "stop", "done_marker": true, "sse_frames": 4, "content_is_ready": true},
+      {"provider": "strata-remote-rtx2060", "start_s": 0.002209, "end_s": 0.128358, "model_match": true, "finish_reason": "stop", "done_marker": true, "sse_frames": 4, "content_is_ready": true}
+    ]
+  },
+  "pi_sdk": {
+    "version": "Installed Pi 1.10.0 pi-ai completeSimple",
+    "temporary_HOME_and_cwd": true,
+    "sessions_or_plugins_loaded": false,
+    "overlapping_call_intervals": true,
+    "same_instances_ready_with_no_admitted_or_queued_work_afterward": true,
+    "jobs": [
+      {"provider": "strata-local-rtx5070", "start_ms": 0.050033, "end_ms": 96.577932, "payload_callbacks": 1, "provider_and_model_match": true, "finish_reason": "stop", "content_is_ready": true},
+      {"provider": "strata-remote-rtx3080", "start_ms": 26.411199, "end_ms": 138.022996, "payload_callbacks": 1, "provider_and_model_match": true, "finish_reason": "stop", "content_is_ready": true},
+      {"provider": "strata-remote-rtx2060", "start_ms": 26.468145, "end_ms": 378.105098, "payload_callbacks": 1, "provider_and_model_match": true, "finish_reason": "stop", "content_is_ready": true}
+    ]
+  },
+  "rtx2060_scope": {
+    "inference": "verified again; previous transient unavailability resolved",
+    "service_reported_gpu_name": "NVIDIA GeForce RTX 2060",
+    "service_reported_gpu_memory_bytes": 6442450944,
+    "service_reported_gpu_count": 1,
+    "host_control_verified": false,
+    "h3": "Do not dispatch the current 13000 MiB minimum profile onto this reported 6144 MiB device",
+    "ace_media": "Not installed or qualified by this run; no silent alternate model or low-memory profile chosen"
+  },
+  "astra_review": {
+    "run": "6bdb144e-6be2-4b56-ad05-9446dfd8a9e4",
+    "role": "Independent release-boundary review of five specified code/evidence files; no tests rerun by reviewer",
+    "verdict": "Bounded development snapshot OK with notes; production/unattended rollout blocked",
+    "blockers": ["Host-wide admission is unenforced", "Unattended and destructive recovery remain unqualified", "Selected live project profile and deployment approval remain open"]
+  },
+  "limitations": [
+    "Overlapping client intervals do not prove overlapping GPU kernels or enforceable admission",
+    "Exact configured model identities were checked without recording credentials or private endpoint addresses",
+    "RTX 2060 hardware is service-reported, not independently SSH-inspected",
+    "These single measurements are not throughput benchmarks or model-quality acceptance",
+    "Three inference lanes and two media GPUs are different qualified capabilities",
+    "No service, routing, credential, production-project, commit or push changes"
+  ]
+}

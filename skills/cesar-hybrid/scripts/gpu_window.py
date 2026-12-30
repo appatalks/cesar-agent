@@ -136,7 +136,7 @@ def cmd_status(args) -> int:
           f"({gpu['used_mib']} MiB used, {gpu['util_pct']}% util)")
     for app in compute_apps():
         print(f"  compute pid {app['pid']} {app['name']} {app['used_mib']} MiB")
-    print(f"Strata model status: {model_status(args.api)}")
+    print(f"Strata model status: {model_status(api_root(args.api))}")
     return EXIT_OK
 
 

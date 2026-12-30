@@ -431,6 +431,8 @@ with providers.permit(sys.argv[1],2):
         self.assertFalse((pi / ".github").exists())
         prompt = (pi / ".pi/prompts/cesar.md").read_text()
         self.assertIn("User objective: $ARGUMENTS", prompt)
+        self.assertIn('options: { agentScope: "project" }', prompt)
+        self.assertIn('context: "fresh", async: false', prompt)
         self.assertIn("Use images attached to this Pi turn as direct evidence", prompt)
         self.assertIn("missing or cannot be inspected, report the limitation", prompt)
         self.assertIn("pass its workspace file path", prompt)
@@ -444,6 +446,20 @@ with providers.permit(sys.argv[1],2):
         self.assertIn(
             "tools: read, grep, find, ls\n", (children / "assurance.md").read_text()
         )
+
+    def test_separate_pi_reviewer_preserves_parent_and_worker(self):
+        options = dict(host="pi", worker_model="fleet-a/builder")
+        with self.assertRaises(ValueError):
+            install(self.root, True, assurance_model="ambiguous", **options)
+        install(self.root, True, assurance_model="fleet-b/reviewer", **options)
+        pi = self.root / ".pi"
+        self.assertIn(
+            'model: "fleet-a/builder"', (pi / "agents/production.md").read_text()
+        )
+        self.assertIn(
+            'model: "fleet-b/reviewer"', (pi / "agents/assurance.md").read_text()
+        )
+        self.assertNotIn("fleet-", (pi / "prompts/cesar.md").read_text())
 
     def test_native_web_is_optional_and_preserves_role_boundaries(self):
         with self.assertRaises(ValueError):

@@ -107,6 +107,82 @@ Native installs seed `.cesar/engines.json` from project references. The
 records preferred tools by task, resource needs and lessons learned. It
 guides the three roles without launching engines or adding more agents.
 
+**Optional GPU fleet preview (Linux/NVIDIA):** [Discover GPUs and coordinate
+Pi and foreground jobs](skills/cesar-hybrid/references/operator.md#gpu-fleet-preview)
+across cooperating sessions. Run `python3 -B skills/cesar-hybrid/scripts/fleet.py discover`
+for local inventory or add `--ssh ALIAS` for a trusted node. The installer
+does not start services or change Pi providers. [Separate versioned Fleet installs](skills/cesar-hybrid/references/operator.md#install-or-upgrade-fleet-tools-separately)
+can be previewed and staged without changing projects. Remote discovery is read-only;
+there is no automatic GPU model switching. Media dispatch and retrieval require
+explicit approval. The opt-in
+[Pi route preview](skills/cesar-hybrid/references/operator.md#preview-native-pi-routes-without-dispatch)
+adds `/cesar-routes` to inspect model selections and worker tools without
+starting a job or changing the selected director. See the
+[Fleet development handoff and roadmap](docs/fleet.md) for verified behavior,
+limitations, isolated test commands and the next milestones.
+
+**Dedicated GPU endpoints:** use `fleet.py bind-endpoint` to associate an
+endpoint and exact model with a registered GPU, then `fleet.py plan --endpoint`
+to check that card without falling back to another one. [Setup and limits](skills/cesar-hybrid/references/operator.md#dedicated-gpu-endpoints).
+Ordinary inference-only routes still need no SSH or GPU registration. For several
+independent jobs and GPUs, `fleet.py plan-batch` previews one parallel wave;
+see [multi-GPU placement](skills/cesar-hybrid/references/operator.md#preview-a-multi-gpu-wave). It does not reserve or launch work.
+
+**Real ACE-Step workflow:** `fleet.py media ace-generate` supports a restricted
+one-shot approved request with private submission records and no uncertain
+replay. `ace-status` and `ace-fetch` observe/retrieve existing tasks. Default is
+an offline preview; see [operator usage](skills/cesar-hybrid/references/operator.md#submit-an-approved-direct-ace-step-request-once).
+A [live 3080 test](docs/fleet-ace-live-2026-12-29.json) generated and returned a
+synthetic WAV and restored Strata.
+
+**Direct H3 video:** `fleet.py media h3-generate` previews a restricted text-only
+job on a prepared local WanGP installation. `--apply` launches once; `--resume`
+only verifies and publishes a saved MP4. A [3080 trial](docs/fleet-h3-staging-2026-12-29.json)
+verified generation, resume, audio/video return and Strata restoration. See
+[setup and limits](skills/cesar-hybrid/references/operator.md#run-a-restricted-direct-local-h3-job).
+A [follow-up trial](docs/fleet-window-v2-qualification.json) verified the job-bound
+runner. A subsequent [listener-bound trial](docs/fleet-listener-qualification.json)
+passed restoration despite a worker PID change, closing its own window.
+
+**Project handoff and parallel music:** `media h3-project` invokes the reviewed
+project's existing gated runner; `media ace-wave` submits independent approved
+jobs concurrently to distinct declared ACE devices. Both preview by default and
+never replay uncertain jobs. See the [runbook and qualification limits](docs/fleet-project-and-admission.md).
+A [live 5070 Ti + 3080 trial](docs/fleet-parallel-live.json) passed concurrent
+music generation, collection, no-replay resume and restoration of both inference
+models. All three [pinned inference lanes](docs/fleet-three-route-live.json)
+also passed concurrent JSON, SSE and Pi SDK checks.
+
+**Native 3080 model windows:** `media h3-window` now has a [live-qualified service-side
+admission barrier](docs/fleet-native-live.json): approved snapshot, drain, unload,
+one H3 execution, verified release, exact-model restore and reopened inference.
+It protects that Strata service, not arbitrary GPU programs. Unknown outcomes
+stay fenced; there is no automatic recovery or blanket production approval.
+See the [release scope](docs/fleet-release-checklist.md) and the
+[copyable production-video continuation prompt](docs/continue-production-video.md).
+
+**Inspect an existing local WAV** (read-only, no uploads or external tools):
+
+```sh
+python3 -B skills/cesar-hybrid/scripts/fleet.py media inspect-wav --input mix.wav
+```
+
+Reports duration, channel levels, digital silence, full-scale samples and a file
+digest. See [WAV checks](skills/cesar-hybrid/references/operator.md#local-wav-checks)
+for formats and optional rejection criteria. No GPU or SSH access is needed.
+
+**Try a Fleet CPU workflow** (from this checkout, with ffmpeg on the worker):
+
+```sh
+out=$(mktemp -d)
+python3 -B skills/cesar-hybrid/scripts/fleet.py media silence \
+  --project demo --job gap-1 --output "$out/gap.wav"
+```
+
+This previews a 100 ms silent WAV. Repeat with `--apply` to create it and
+save a private return record, or `--resume` to verify or restore a previously
+returned WAV without running the worker again. See [SSH execution and recovery](skills/cesar-hybrid/references/operator.md#restricted-synthetic-audio-and-artifact-return).
+
 **Native:** Production can inspect files, edit within scope and run approved
 commands. Assurance has read-only tools and reports checks it cannot perform.
 The Supervisor batches related work and verification into a completed

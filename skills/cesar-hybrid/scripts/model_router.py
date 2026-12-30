@@ -222,10 +222,10 @@ def classify(returncode: int, http_code: str, body: str, model_id: str) -> tuple
             listed = [
                 entry["id"] for entry in payload["data"]
                 if isinstance(entry, dict) and isinstance(entry.get("id"), str)
-            ][:8]
-        if any(i == model_id for i in listed):
-            return "available", listed
-        return "model not listed", listed
+            ]
+        if model_id in listed:
+            return "available", listed[:8]
+        return "model not listed", listed[:8]
     return f"http {http_code}", listed
 
 

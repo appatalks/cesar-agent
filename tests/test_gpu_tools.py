@@ -1,8 +1,11 @@
+import json
 import shutil
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "skills/cesar-hybrid/scripts"
 sys.path.insert(0, str(SCRIPTS))
@@ -67,6 +70,22 @@ class RoutingScenarios(unittest.TestCase):
 
 
 class SharedGpuTools(unittest.TestCase):
+    def test_model_listing_checks_beyond_display_limit(self):
+        models = [{"id": str(i)} for i in range(10)]
+        status, shown = mr.classify(0, "200", json.dumps({"data": models}), "9")
+        self.assertEqual(status, "available")
+        self.assertEqual(len(shown), 8)
+
+    def test_status_accepts_versioned_api(self):
+        sample = dict(name="test", total_mib=100, used_mib=20, free_mib=80, util_pct=5)
+        with (
+            patch.object(gpu_window, "gpu_sample", return_value=sample),
+            patch.object(gpu_window, "compute_apps", return_value=[]),
+            patch.object(gpu_window, "http_json", return_value=(200, {})) as request,
+        ):
+            gpu_window.cmd_status(SimpleNamespace(api="http://host:8080/v1/"))
+        request.assert_called_once_with("GET", "http://host:8080/v1/models", timeout=10)
+
     def test_api_root_strips_v1_suffix(self):
         self.assertEqual(gpu_window.api_root("http://host:8080/v1"), "http://host:8080")
         self.assertEqual(gpu_window.api_root("http://host:8080/v1/"), "http://host:8080")

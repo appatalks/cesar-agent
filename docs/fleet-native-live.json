@@ -1,0 +1,110 @@
+{
+  "authorization": "User approved controlled RTX 3080 service maintenance and conditional keep/commit/push after successful checks",
+  "state": "passed",
+  "scope": "Native admission at the existing Strata HTTP service plus one loaded-model H3 window; not arbitrary GPU processes or automatic uncertainty recovery",
+  "takeover": {
+    "run": "native-maintenance-d4f791c5fe0940e3b56c39062e36135d",
+    "fixture_sha256_at_run": "35d6fbc2217a6b4968284ee4ea280775c6152a12ce3ef4222615c73eeb54ba7d",
+    "original_control_version": "0.1.75.2",
+    "original_server_sha256": "3559e37576da8673cf409883c93104aff7f7448d03d005bec919cb1482bc6474",
+    "guarded_server_sha256": "940bd6702367aa574bf598fbf52a1bcfd360b4136cdbb1ac5d5c57d52a060e73",
+    "runtime_directory": "~/.local/share/cesar-fleet/strata-control-0.1.75.2-native-1cea1b2c527f",
+    "service_tools_sha256": "1cea1b2c527ffc92bf7ca9861b6c701c7f4d17c0c175aa584fdbfdfef725a8da",
+    "activated": true,
+    "original_listener_only_stopped": true,
+    "parent_shell_and_transient_unit_not_stopped": true,
+    "same_api_address_port_and_existing_credential": true,
+    "same_saved_profile_and_exact_model": true,
+    "original_native_worker_binary_verified": true,
+    "ordinary_inference_passed": true,
+    "original_package_and_launch_retained": true,
+    "original_environment_saved_to_disk": false,
+    "automatic_restart_or_boot_activation_installed": false,
+    "post_takeover_hardening": "Removed six verified bytecode files created by the replacement in its private tools snapshot; source bytes unchanged. Future private launcher sets sys.dont_write_bytecode=True. No additional service restart."
+  },
+  "disposable_vendor_http_test": {
+    "run": "native-cpu-8383c074324c41a798b48b3130ac0ab0",
+    "vendor_source": "Exact active control source with pinned transformation; real vendor HTTP handlers, CPU MockEngine only",
+    "normal_chat_before_after": true,
+    "blocked_post_route_count": 11,
+    "unauthorized_requests_refused": true,
+    "single_use_unload_load_capabilities": true,
+    "real_engine_or_production_service_used": false,
+    "earlier_staging_attempt": "Standalone import failed before startup; corrected import placement and passed in a fresh disposable directory"
+  },
+  "managed_h3": {
+    "run": "native-h3-a1bff3a600224bfeac535119565a859c",
+    "fixture_sha256": "40d3fb69e2c230a19ce002054e63e43dd25282d4863c469ca6766c11595cff20",
+    "request_sha256": "c5fa198533d94e99f1faed970cfc95423bbe26f4db1cd4d84344c87778328400",
+    "seed": 20270104,
+    "steps": 2,
+    "approved_request_snapshotted_before_controls": true,
+    "native_gate_closed_and_requests_drained": true,
+    "unload_and_restore_used_live_writer_one_use_capabilities": true,
+    "blocked_during_media": [
+      {"route": "/v1/chat/completions", "status": 503, "error_code": "cesar_window_blocked", "x-should-retry": "false"},
+      {"route": "/load", "status": 503, "error_code": "cesar_window_blocked", "x-should-retry": "false"},
+      {"route": "/v1/load", "status": 503, "error_code": "cesar_window_blocked", "x-should-retry": "false"}
+    ],
+    "generation_submitted_once": true,
+    "terminal_receipt_and_separate_gpu_release_checked": true,
+    "exact_model_restored_verified": true,
+    "released_head_matches_native_gate": true,
+    "resume_without_replay": true,
+    "reopened_inference_verified": true,
+    "incorrect_credential_still_rejected": true,
+    "artifact": {
+      "name": "managed-native-h3.mp4",
+      "size": 324344,
+      "sha256": "457acff24f4316e34fc992d5609f57b0e5858b4442dccef894b985b8934e2ac6",
+      "width": 256,
+      "height": 256,
+      "video_frames_decoded": 107,
+      "audio_frames_decoded_locally": 143,
+      "duration_seconds": 4.558344,
+      "ssh_digest_matched": true,
+      "remote_and_local_full_decode": true,
+      "temporary_local_copy_removed": true,
+      "creative_approval": false
+    }
+  },
+  "postflight_sse": {
+    "status": "completed",
+    "model_match": true,
+    "content_is_ready": true,
+    "finish_reason": "stop",
+    "done_marker": true,
+    "sse_frames": 4,
+    "same_instance_idle_after": true,
+    "max_output_tokens": 32,
+    "retries": 0
+  },
+  "reviews": [
+    {"run": "df0ceb04-594d-4f1c-8082-51a0b40d6087", "reviewer": "Astra", "scope": "Native gate after unleased reload, permit lifetime and incomplete-drain fixes", "verdict": "OK for targeted source re-check"},
+    {"run": "615983de-b9c8-4f0e-9fa5-02b9cae566be", "reviewer": "Astra", "scope": "Managed H3 after approved-request snapshot and historical release binding fixes", "verdict": "OK within trusted-state/native-backend contracts"},
+    {"run": "247e38b0-9d32-4518-b0c3-c74ba6b128e3", "reviewer": "Astra", "scope": "Takeover after fail-closed shutdown observation and running-replacement retention fixes", "verdict": "OK with nonblocking regression-strengthening note; observable terminate/wait assertions and post-ready failure test subsequently added"}
+  ],
+  "verification": {
+    "python_tests": 558,
+    "node_tests": 6,
+    "native_gate_tests": 10,
+    "managed_window_tests": 8,
+    "takeover_tests": 8,
+    "ruff_lint_and_format": "passed, 91 files",
+    "final_tools_directory": "~/.local/share/cesar-fleet/tools-af822e50a96b",
+    "final_tools_sha256": "af822e50a96b22dee0dc8bd30b08955aaa7cf566c473b7a54270ff40bb9cfcbe",
+    "modules": 32,
+    "installer_apply_and_reapply_verified": true,
+    "help_checks": 6,
+    "installed_saved_result_resume_with_http_calls_disabled": true,
+    "formatting_only_change_to_transformer_preserves_exact_deployed_server_bytes": true
+  },
+  "limits": [
+    "Native admission covers this service's HTTP paths, not arbitrary GPU programs or other services",
+    "Single trusted UID and private-state model; no hostile-same-UID or power-loss guarantee",
+    "The H3 window profile requires an originally loaded model and the approved local runtime; it is not a production project queue adapter",
+    "Generic synthetic owner startup remains disabled; no automatic uncertain-work recovery or replay",
+    "Other GPU services remain unchanged; production project assets, selections and custom profiles were not modified",
+    "A live replacement that cannot be qualified is retained for reconciliation, not blindly killed for rollback"
+  ]
+}

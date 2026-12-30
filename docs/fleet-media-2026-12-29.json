@@ -1,0 +1,66 @@
+{
+  "date": "2026-12-29",
+  "scope": "authorized inventory, CPU audio smoke and restricted local/SSH synthetic artifact return",
+  "host_alias": "rtx-3080",
+  "inventory": {
+    "authoritative": false,
+    "os_family": "Linux",
+    "python_major_minor": "3.10",
+    "available_tools": ["python3", "ffmpeg", "ffprobe", "git", "gcc", "pkg-config"],
+    "missing_tools": ["uv", "cmake"],
+    "gpu_occupied": true,
+    "managed_gpu_admission_qualified": false
+  },
+  "media_smoke": {
+    "ok": true,
+    "input": "synthetic silence generated on host",
+    "codec": "pcm_s16le",
+    "duration_seconds": 0.1,
+    "sample_rate": 16000,
+    "channels": 1,
+    "artifact_bytes": 3278,
+    "verification": ["ffprobe stream metadata", "stdlib wave format and frame count", "decoded PCM bytes are silent"],
+    "temporary_artifact_removed": true,
+    "gpu_used": false,
+    "fleet_reservations_used": false,
+    "assets_uploaded": false,
+    "tools_installed": false,
+    "services_changed": false
+  },
+  "restricted_round_trip": {
+    "local_passed": true,
+    "ssh_passed": true,
+    "request_binding_verified": true,
+    "artifact_hash_verified": true,
+    "canonical_synthetic_wav_verified": true,
+    "artifact_bytes": 3244,
+    "duration_seconds": 0.1,
+    "private_mode_verified": true,
+    "overwrite_refused": true,
+    "worker_eof_and_successful_exit_required": true,
+    "controller_temporary_artifact_removed": true,
+    "worker_source_streamed_over_ssh": true,
+    "persistent_remote_worker_installed": false,
+    "project_assets_uploaded": false,
+    "gpu_used": false,
+    "fleet_reservations_used": false,
+    "tools_installed": false
+  },
+  "operator_cli": {
+    "workflow": "media silence",
+    "preview_without_worker": true,
+    "ssh_apply_verified": true,
+    "artifact_bytes": 3244,
+    "offline_resume_after_removing_disposable_wav": true,
+    "identical_contents_and_receipt": true,
+    "private_record_modes_verified": true,
+    "disposable_directory_removed": true,
+    "gpu_used": false
+  },
+  "limitations": [
+    "Bounded observations, not a performance or reliability benchmark",
+    "Does not establish host-owner authority, GPU media capacity or managed admission",
+    "Only a bounded one-shot synthetic artifact return was exercised; no large/resumable transfer, durable remote deduplication or production media workflow qualified",
+    "SSH transport interruption does not prove remote backend termination or permit automatic replay"
+  ]
+}

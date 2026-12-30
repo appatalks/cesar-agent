@@ -1,0 +1,168 @@
+{
+  "date": "2026-12-29",
+  "status": "isolated H3 and direct adapter generations passed; post-run guards checked separately, project integration and automatic windows unqualified",
+  "host": "approved RTX 3080",
+  "location": "~/.local/share/cesar-fleet/wangp-f4cfc125",
+  "source_revision": "f4cfc1259215577be9a2ee280c41efbedfb4459a",
+  "python": "3.11.13",
+  "torch": "2.10.0+cu130",
+  "dependencies": "isolated venv; upstream requirements; installed versions retained remotely",
+  "system_dependencies_replaced": false,
+  "production_reference_modified": false,
+  "production_custom_vae_patch_copied": false,
+  "gpu_visible_help_check": {
+    "unload_http": 200,
+    "wgp_help_exit_code": 0,
+    "process_option_present": true,
+    "generation_submitted": false,
+    "load_http": 200,
+    "same_strata_model_restored_verified": true,
+    "automatic_exclusivity_proven": false
+  },
+  "public_model_repository": "DeepBeepMeep/MiniMax-H3",
+  "public_model_revision": "1e07a2ea9fb1ada2e6b8b1aff461ad17c967641a",
+  "qualification_variant": "Ref2VA INT8 ConvRot and 32B Quanto INT8 text encoder; not a production model change",
+  "expected_public_weights": {
+    "MiniMax-H3-Ref2VA_int8_convrot.safetensors": {
+      "size": 34038903008,
+      "sha256": "d9ba725b2920bb5ffb4ab8e2514f77264df59a5f05513613513f6fb5d9d6f749"
+    },
+    "MiniMax-H3-video_vae_fp16.safetensors": {
+      "size": 5207806512,
+      "sha256": "455010492bb59a9cc7b8f1ee23905b22a10079f89490adbf820a1728efcaea6b"
+    },
+    "minimax_h3/MiniMax-H3-X2-Detail-v1.safetensors": {
+      "size": 5246877148,
+      "sha256": "2296840f4acedcaa976688e7d7b97f7bf570b136e400385d3f46224011897aac"
+    },
+    "MiniMax-H3-audio_vae_fp32.safetensors": {
+      "size": 605429308,
+      "sha256": "37dddc2f3e6d5d5139d823d5ea283bbf304dadcb885b1ccda818aa13dade5ea2"
+    },
+    "minimax_h3/minimax_h3_latent_upscaler_3d_bf16.safetensors": {
+      "size": 690592992,
+      "sha256": "4f57821f5837f32f7142b67d815606dbd7550f194e5c769f7d6c3f83b146a5e6"
+    },
+    "Qwen3-VL-32B-Instruct/Qwen3-VL-32B-Instruct-layer50_quanto_bf16_int8.safetensors": {
+      "size": 26723791903,
+      "sha256": "4df8fc5237746b3b058745d6ec8fe1e54a9721bdc663d35d2d1806952672f301"
+    }
+  },
+  "download_verification": {
+    "both_download_states_ready": true,
+    "completed_weight_files": 6,
+    "incomplete_files": 0,
+    "all_six_published_sizes_and_sha256_values_match": true,
+    "files_unchanged_during_hashing": true,
+    "gpu_used": false,
+    "monitor_run": "timed out; parent independently checked completed downloads and verified hashes"
+  },
+  "next_synthetic_fixture": {
+    "path": "tests/fixtures/fleet_h3_request.json",
+    "model_type": "minimax_h3_ref2va",
+    "frames": 107,
+    "resolution": "256x256",
+    "inference_steps": 1,
+    "purpose": "bounded technical execution test, not a creative-quality or production profile",
+    "supervisor": "tests/fixtures/fleet_h3_live.py",
+    "first_dry_run_label": "live-41d48a52574f4971ab0dd967c82c4fec",
+    "first_dry_run": "failed before validation: incomplete test config omitted attention_mode; no generation; same Strata model restored",
+    "dry_run_label": "live-320baa7a07c74e7ea978b3b537af08a0",
+    "vendor_dry_run_passed": true,
+    "dry_run_exit_code": 0,
+    "dry_run_strata_restored_verified": true,
+    "first_render_label": "live-3fee07a169ed4493a2d306cd233f4c67",
+    "first_render": "failed on missing auto-selected int8 video VAE filename; backend reported 0/1 completed; worker exited; Strata restored",
+    "explicit_config": "int8,bf16: 32B INT8 text encoder and official FP16 video VAE already hash-verified",
+    "render_label": "live-07409d84899c431eaeb1f9b1f9924c01",
+    "request_sha256": "59de1fad4b98ea55bde2334c1f4db79496a333a1549c32397b7aecefb3683412",
+    "exact_payload_revalidated_before_render": true,
+    "render_supervisor_started": true,
+    "render_completed": true,
+    "worker_exit_code": 0,
+    "backend_completed_jobs": 1,
+    "backend_evidence": "exact single-job queue completion marker from the isolated real WanGP worker, plus process exit; not a general owner settlement API",
+    "load_http": 200,
+    "same_strata_model_restored_verified": true,
+    "artifact": {
+      "name": "synthetic-h3.mp4",
+      "size": 655340,
+      "sha256": "f848181bc3361c7e774f0081275cf04c0b50a5de56c555ba8975db1c5b106d97",
+      "width": 256,
+      "height": 256,
+      "video_frames": 107,
+      "audio_streams": 1,
+      "local_duration_seconds": 4.558344,
+      "remote_full_decode_passed": true,
+      "ssh_return_digest_matched": true,
+      "local_full_decode_passed": true,
+      "temporary_local_copy_removed": true
+    },
+    "creative_quality_qualified": false,
+    "remote_private_test_state_retained": true,
+    "requirements": [
+      "Both download-status documents must report ready, not merely expected file sizes",
+      "All six exact checkpoint paths must match published sizes and SHA-256 hashes",
+      "Vendor dry run must accept the fixture; do not silently switch model or production profile",
+      "Own process supervision must disable vendor automatic restart/replay",
+      "Verify available host RAM and enforce an own-worker abort guard before risking host memory exhaustion",
+      "Use an authorized idle-model window and preserve unknown-execution fences"
+    ]
+  },
+  "direct_adapter_qualification": {
+    "run_label": "direct-live-cf3cb0b83a734913bba840f9d09eb61f",
+    "supervisor": "tests/fixtures/fleet_h3_direct_live.py",
+    "entry_point": "fleet_h3_direct.run_h3; offline preview, apply once, then resume",
+    "adapter_source_sha256_at_render": "110accba3a9d4ee8f993f6303e1a2b314b81d6d5cf29ce6f8b45f4101bbe6dd5",
+    "wgp_script_sha256": "47442e8ab41660552b856377e76669afe09070c0491bd1e0560ae6642beac1dc",
+    "request_sha256": "59de1fad4b98ea55bde2334c1f4db79496a333a1549c32397b7aecefb3683412",
+    "unload_http": 200,
+    "vendor_summary": "Queue completed: 1/1 tasks in 38.3s",
+    "adapter_state": "verified",
+    "saved_receipt_resume_without_launch": true,
+    "load_http": 200,
+    "same_strata_model_restored_verified": true,
+    "automatic_exclusivity_proven": false,
+    "artifact": {
+      "name": "synthetic-h3.mp4",
+      "size": 655340,
+      "sha256": "bcc4ad15d017186260ea5d7c55b4b122f55a96362460ec0b2eaba970b844e3df",
+      "width": 256,
+      "height": 256,
+      "video_frames": 107,
+      "audio_streams": 1,
+      "local_duration_seconds": 4.558344,
+      "remote_full_decode_passed": true,
+      "ssh_return_digest_matched": true,
+      "local_full_decode_passed": true,
+      "temporary_local_copy_removed": true,
+      "creative_approval": false
+    },
+    "post_run_checks": {
+      "tools_snapshot_sha256": "3ab4446aa96500e961ecd958967ace5fb1982e2d70a0a978b0b9f79ca9a863cf",
+      "snapshot_algorithm": "SHA-256 of UTF-8 json.dumps({module_basename: source_text}, sort_keys=True, separators=(',', ':')) for 25 fleet*.py files",
+      "both_cli_help_checks_passed": true,
+      "offline_preview_with_pinned_runtime_passed": true,
+      "saved_log_matched_strict_summary_parser": true,
+      "saved_video_passed_strict_remote_decode_and_frame_count": true,
+      "limits": "No repeat generation. Job-bound intent v2, validation supervision, post-validation drift gates and stricter manual supervisor preconditions were added after this v1 live trial. New code rejects v1 state; use the original isolated version for existing receipts only."
+    }
+  },
+  "review_and_verification": {
+    "pinned_2060_review": "no blocker in qualification restoration and fencing boundary",
+    "cleanup_exception_hardening": "added after live test: record failed cleanup and retain fence instead of skipping result.json",
+    "isolated_h3_supervisor_tests": 12,
+    "direct_h3_tests": 26,
+    "full_python_tests_at_direct_render": 470,
+    "full_python_tests_after_hardening": 478,
+    "node_tests": 6,
+    "ruff_and_whitespace": "passed",
+    "direct_h3_review": "Separate pinned 2060 reviewer timed out without a verdict. Parent reviewed and hardened the runner; independent release review still required."
+  },
+  "remaining": [
+    "Qualify the final job-bound direct adapter revision on a new approved workload before release; never replay an existing job",
+    "Connect existing project lock, selection and stage gates without transferring sensitive assets by assumption",
+    "Port and qualify the local custom VAE compatibility extension if required by the selected production profile",
+    "Complete managed admission, recovery and release qualification before automatic deployment"
+  ]
+}

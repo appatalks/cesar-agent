@@ -1,0 +1,158 @@
+{
+  "date_utc": "2026-12-29",
+  "authorization": "User requested live testing on the RTX 3080 and RTX 2060.",
+  "scope": "Four bounded real inference requests using existing resident Strata routes. No Fleet owner or gateway deployment.",
+  "bounds": {
+    "requests_per_provider": 2,
+    "max_output_tokens_per_request": 32,
+    "request_deadline_seconds": 45,
+    "synthetic_prompts_only": true,
+    "model_loading_changes": false,
+    "automatic_fallback": false,
+    "sdk_max_retries": 0,
+    "local_production_gpu_used": false,
+    "fleet_reservations_used": false
+  },
+  "providers": [
+    {
+      "provider": "strata-remote-rtx3080",
+      "model": "sc117-qwen4-35b-a3b-ud-q4-k-m",
+      "preflight": {
+        "pinned_model_listed": true,
+        "listed_model_count": 1,
+        "inference_state": "idle",
+        "queued": 0,
+        "ssh_inventory": "verified",
+        "gpu_name": "NVIDIA GeForce RTX 3080 Laptop GPU",
+        "driver_version": "580.196.11",
+        "total_mib": 16384,
+        "free_mib": 212,
+        "util_percent": 0
+      },
+      "raw_stream": {
+        "status": "completed",
+        "model_match": true,
+        "content_is_ok": true,
+        "finish_reason": "stop",
+        "done_marker": true,
+        "sse_frames": 4,
+        "ttft_s": 0.336,
+        "elapsed_s": 0.363,
+        "post_idle": true
+      },
+      "pi_ai_sdk": {
+        "status": "completed",
+        "model_match": true,
+        "provider_match": true,
+        "content_is_ok": true,
+        "finish_reason": "stop",
+        "payload_callbacks": 1,
+        "elapsed_s": 0.191,
+        "reported_usage": {"input": 5, "output": 2, "totalTokens": 46},
+        "post_idle": true
+      },
+      "dedicated_endpoint_plan": {
+        "scope": "Operator-declared dedicated endpoint; temporary local registry and read-only SSH inventory",
+        "configured_gpu_matches_inventory": true,
+        "exact_model_pin_checked": true,
+        "occupied_gpu_blocked": true,
+        "fallback_used": false,
+        "reserved": false,
+        "temporary_registry_removed": true,
+        "runtime_device_or_settlement_proven": false
+      },
+      "multi_job_preview": {
+        "scope": "Two unstarted synthetic job declarations, temporary local registry and read-only SSH inventory",
+        "requested_jobs": 2,
+        "declared_gpus": 1,
+        "planned": 0,
+        "waiting": 2,
+        "reason": "resident compute process",
+        "reservations_created": false,
+        "engine_requests_made": false,
+        "temporary_files_removed": true
+      },
+      "read_only_authority_check": {
+        "interfaces": ["/v1/models", "/metrics", "SSH Fleet inventory"],
+        "model_pin_present": true,
+        "observed_metrics_fields": ["engine", "gpu_name", "model", "queued", "requests", "slots"],
+        "request_to_gpu_uuid_binding_established": false,
+        "admission_or_terminal_receipt_established": false,
+        "compute_process_count": 1,
+        "free_mib": 212,
+        "ordinary_exclusive_admission_would_block": true,
+        "qualification": "Current observations only; not an assertion about other engine interfaces or capabilities."
+      },
+      "fleet_inventory": {
+        "report_valid": true,
+        "gpu_count": 1,
+        "compute_process_count": 1,
+        "ticket_present": false,
+        "ordinary_exclusive_admission_would_block": true,
+        "resident_process_identity_stable": true,
+        "resident_executable": "strata",
+        "explicit_process_alias_matches_pin": false,
+        "listener_is_gpu_resident": false,
+        "route_to_resident_binding_verified": false,
+        "follow_up_listener_is_gpu_process_ancestor": true,
+        "follow_up_metrics_engine_model_matches_pin": true,
+        "managed_host_authority_verified": false
+      }
+    },
+    {
+      "provider": "strata-remote-rtx2060",
+      "model": "qwen4-35b-a3b-gsq-rco-iq3_xxs-abliterated",
+      "preflight": {
+        "pinned_model_listed": true,
+        "listed_model_count": 1,
+        "inference_state": "idle",
+        "queued": 0,
+        "ssh_inventory": "unavailable",
+        "inference_only_use_supported": true,
+        "host_control_assumed": false
+      },
+      "raw_stream": {
+        "status": "completed",
+        "model_match": true,
+        "content_is_ok": true,
+        "finish_reason": "stop",
+        "done_marker": true,
+        "sse_frames": 4,
+        "ttft_s": 1.035,
+        "elapsed_s": 1.075,
+        "post_idle": true
+      },
+      "pi_ai_sdk": {
+        "status": "completed",
+        "model_match": true,
+        "provider_match": true,
+        "content_is_ok": true,
+        "finish_reason": "stop",
+        "payload_callbacks": 1,
+        "elapsed_s": 1.117,
+        "reported_usage": {"input": 44, "output": 2, "totalTokens": 46},
+        "post_idle": true
+      }
+    }
+  ],
+  "method": {
+    "raw_stream": "Direct HTTP request; strict Fleet HTTP/SSE parsing and pinned single-choice completion validation; terminal finish and DONE required before accepting completion.",
+    "sdk": "Installed Pi 1.10.0 pi-ai compat completeSimple; explicit provider/model and API key in child environment; temporary HOME/cwd; no agent tools, sessions or plugins; 32-token cap, retries disabled and timeout signal.",
+    "inference_options": "temperature=0; chat_template_kwargs.enable_thinking=false; fixed synthetic connectivity prompt.",
+    "readiness": "Fresh read-only metrics immediately before dispatch and after completion. Idle telemetry is not an atomic reservation.",
+    "timings": "Single observations, not throughput benchmarks or comparative model-quality results.",
+    "usage": "SDK-reported fields retained without normalization; cache-token components were not recorded, so input+output need not equal totalTokens."
+  },
+  "not_qualified": [
+    "Machine-wide Fleet admission or owner deployment",
+    "Live gateway reservation and settlement lifecycle",
+    "RTX 2060 physical GPU and reservation identity; not required for inference-only use",
+    "Resident-engine PID/start/model binding for live Fleet admission",
+    "Real engine cancellation, contention or crash recovery",
+    "Power-loss durability or durable engine receipt storage",
+    "Native Pi background or resume lifecycle against these live endpoints"
+  ],
+  "operator_clarification": "Inference-only endpoints are a supported route type. Missing SSH does not make an otherwise verified inference route unavailable, and SSH reachability alone does not establish managed GPU authority.",
+  "binding_follow_up": "Read-only process inspection found the 3080 HTTP listener is an ancestor of its stable native Strata GPU process. Metrics reports the pinned model. Process ancestry and model agreement are observations, not a verified per-request dispatch or reservation binding; no live Fleet gateway was launched.",
+  "privacy": "No credentials, private endpoint addresses, raw responses or production assets stored."
+}
