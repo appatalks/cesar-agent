@@ -276,6 +276,46 @@ def add_media_command(sub):
         action="store_true",
         help="saved result verification only; no service calls or replay",
     )
+    pwin = kinds.add_parser(
+        "h3-project-window",
+        allow_abbrev=False,
+        help="project-preserving native-gated H3 window; retains project gates in a drain-safe window",
+    )
+    pwin.add_argument(
+        "--project-root",
+        type=Path,
+        required=True,
+        help="trusted existing project root",
+    )
+    for field in ("request", "state-dir", "output-dir", "ledger"):
+        pwin.add_argument("--" + field, type=Path, required=True)
+    for field in ("script-sha256", "gpu", "model", "runtime"):
+        pwin.add_argument("--" + field, required=True)
+    pwin.add_argument(
+        "--url-env",
+        default="CESAR_STRATA_URL",
+        help="environment variable with owning loopback Strata origin",
+    )
+    pwin.add_argument(
+        "--key-env",
+        default="CESAR_STRATA_KEY",
+        help="environment variable containing existing Strata API key",
+    )
+    pwin.add_argument("--restore-floor-mib", type=int, default=15640)
+    pwin.add_argument(
+        "--expect-sha256", help="full approved preview digest required for apply"
+    )
+    pmodes = pwin.add_mutually_exclusive_group()
+    pmodes.add_argument(
+        "--apply",
+        action="store_true",
+        help="drain, unload, project runner, terminal verification, restore",
+    )
+    pmodes.add_argument(
+        "--resume",
+        action="store_true",
+        help="saved result verification only; no service calls or replay",
+    )
     media = kinds.add_parser(
         "silence", allow_abbrev=False, help="generate mono 16 kHz PCM silence"
     )
@@ -370,6 +410,32 @@ def media_command(args):
             return {
                 "error": "invalid managed window or private state; inspect before further action"
             }
+    if getattr(args, "kind", "silence") == "h3-project-window":
+        from fleet_h3_project_window import run_project_window
+
+        try:
+            return run_project_window(
+                args.project_root,
+                args.request,
+                args.state_dir,
+                args.output_dir,
+                args.ledger,
+                args.gpu,
+                args.model,
+                args.script_sha256,
+                args.runtime,
+                apply=args.apply,
+                resume=args.resume,
+                expect_sha256=args.expect_sha256,
+                url_env=args.url_env,
+                key_env=args.key_env,
+                restore_floor_mib=args.restore_floor_mib,
+            )
+        except (OSError, ValueError, TypeError, RuntimeError):
+            return {
+                "error": "invalid project window or private state; inspect before further action"
+            }
+
     if getattr(args, "kind", "silence") == "h3-project":
         from fleet_h3_project import project
 

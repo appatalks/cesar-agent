@@ -16,7 +16,7 @@ MODULES = ("fleet.py",) + tuple(
     f"fleet_{name}.py"
     for name in """
     ace_fetch ace_generate ace_protocol ace_status ace_wave artifact audio batch
-    endpoint gateway h3_direct h3_project matching media media_transport
+    endpoint gateway h3_direct h3_project h3_project_window matching media media_transport
     node state strata_guard strata_native strata_patch strata_window window_log workflow
     """.split()
 )

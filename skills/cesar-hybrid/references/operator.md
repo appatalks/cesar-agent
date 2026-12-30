@@ -181,6 +181,64 @@ Future starts must use the guarded runtime/recorded interpreter and profile, not
 the unguarded original. Rollback is not permission to start an inference model
 over uncertain media. See [maintenance and rollback conditions](../../../docs/fleet-native-maintenance.md).
 
+### Project-preserving native-gated H3 window
+
+`media h3-project-window` wraps **one declared motion job** of an existing film
+project in the same native-gated, drain-safe window as `h3-window`, while the
+project runner keeps every project gate (lock, selection, identity, proof, shot
+cards and ownership). It is the project-preserving counterpart to the
+restricted text-only `h3-window`; do not feed a production queue into
+`h3-window` as a bypass.
+
+```sh
+python3 -B "$tools/fleet.py" media h3-project-window \
+  --project-root "$trusted_project_root" \
+  --request "$approved_motion_handoff" \
+  --state-dir "$private_state" \
+  --output-dir "$canonical_song_scratchpad_output" \
+  --ledger "$configured_native_ledger" \
+  --runtime "$resolved_project_runtime" \
+  --script-sha256 47442e8ab41660552b856377e76669afe09070c0491bd1e0560ae6642beac1dc \
+  --gpu "$approved_gpu_uuid" --model "$exact_loaded_strata_model"
+# After review: repeat with --apply --expect-sha256 "$request_digest"
+# --resume verifies saved evidence only; no model control or new submission.
+```
+
+Preview and resume are offline. Preview computes the approved window digest and
+binds the real project request digest before any control. Apply requires that
+digest, re-previews the privately snapshotted handoff before drain, and passes
+the exact project digest to the project runner. The declared GPU must equal the
+handoff GPU, the runtime must equal the project's resolved runtime, the script
+pin must equal the project WanGP pin, and `--output-dir` must equal the
+canonical song scratchpad output path derived from the handoff. Resume compares
+the current handoff and invocation with the saved, digest-bound approval data;
+a changed model, runtime, output, restore floor, configured origin or supplied
+approval digest is refused without dispatch. Missing binding records fail closed;
+older in-progress state is not silently migrated or replayed.
+
+Verified limitations (observations, not claims):
+
+- One declared motion job per window, with shot cards. Still images,
+  multi-job queues and non-native lengths (17n+5 frames at 24 fps) are refused,
+  as is a stale vendor-log path at the chosen output name.
+- Terminal proof requires the sole expected MP4 (a regular, unlinked file), a
+  streaming full-file hash at every size, a real `ffprobe`/`ffmpeg` decode of
+  both streams, the exact decoded frame count, 24 fps and a duration within a
+  half-second of the declared length, a declared returned raster (a declared
+  1280x720 may return 1280x704), and the linked unique vendor render log with
+  an unambiguous `1/1` completion summary. Engine-settings, shot-check and
+  guide receipt digests are recorded with the terminal receipt.
+- A capacity preflight rejects a clear mismatch before any control: system RAM
+  or cgroup below the pinned 95 GiB worker budget plus headroom, output storage
+  below the floor, or a GPU reservation ticket. It is a coarse gate and is
+  **not live-qualified**.
+- A stable work claim prevents the same work from being replayed under a
+  renamed job. Failure after launch stays uncertain; there is no permit for a
+  reload and no automatic recovery or power-loss durability.
+- It does not establish the production profile or creative acceptance, does not
+  support concurrent jobs, and does not vendor-direct or substitute the
+  text-only profile.
+
 ### Project handoff and concurrent direct music
 
 See [project, wave and admission runbook](../../../docs/fleet-project-and-admission.md)
