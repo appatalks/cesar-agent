@@ -1,2 +1,5 @@
 tmp/
 __pycache__/
+
+# Local experiments, qualification captures and retired development archives.
+/.local-only/

@@ -15,9 +15,9 @@ from fleet_state import PrivateDirectory
 MODULES = ("fleet.py",) + tuple(
     f"fleet_{name}.py"
     for name in """
-    ace_fetch ace_generate ace_mock ace_protocol ace_status ace_wave artifact audio batch
-    endpoint engine engine_store gateway h3_direct h3_project matching media media_transport
-    node owner request request_adapter sim state strata_guard strata_native strata_patch strata_window window window_log workflow
+    ace_fetch ace_generate ace_protocol ace_status ace_wave artifact audio batch
+    endpoint gateway h3_direct h3_project matching media media_transport
+    node state strata_guard strata_native strata_patch strata_window window_log workflow
     """.split()
 )
 MAX_SOURCE = 1024 * 1024

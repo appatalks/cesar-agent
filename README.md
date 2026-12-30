@@ -118,8 +118,9 @@ explicit approval. The opt-in
 [Pi route preview](skills/cesar-hybrid/references/operator.md#preview-native-pi-routes-without-dispatch)
 adds `/cesar-routes` to inspect model selections and worker tools without
 starting a job or changing the selected director. See the
-[Fleet development handoff and roadmap](docs/fleet.md) for verified behavior,
-limitations, isolated test commands and the next milestones.
+[Fleet production guide](docs/fleet.md) for supported behavior, safety boundaries,
+installation and regression-test commands. Experiments and session evidence stay
+outside the production tree.
 
 **Dedicated GPU endpoints:** use `fleet.py bind-endpoint` to associate an
 endpoint and exact model with a registered GPU, then `fleet.py plan --endpoint`
@@ -132,31 +133,26 @@ see [multi-GPU placement](skills/cesar-hybrid/references/operator.md#preview-a-m
 one-shot approved request with private submission records and no uncertain
 replay. `ace-status` and `ace-fetch` observe/retrieve existing tasks. Default is
 an offline preview; see [operator usage](skills/cesar-hybrid/references/operator.md#submit-an-approved-direct-ace-step-request-once).
-A [live 3080 test](docs/fleet-ace-live-2026-12-29.json) generated and returned a
-synthetic WAV and restored Strata.
+Returned WAVs are checked and published without overwriting existing files.
 
 **Direct H3 video:** `fleet.py media h3-generate` previews a restricted text-only
 job on a prepared local WanGP installation. `--apply` launches once; `--resume`
-only verifies and publishes a saved MP4. A [3080 trial](docs/fleet-h3-staging-2026-12-29.json)
-verified generation, resume, audio/video return and Strata restoration. See
+only verifies and publishes a saved MP4. See
 [setup and limits](skills/cesar-hybrid/references/operator.md#run-a-restricted-direct-local-h3-job).
-A [follow-up trial](docs/fleet-window-v2-qualification.json) verified the job-bound
-runner. A subsequent [listener-bound trial](docs/fleet-listener-qualification.json)
-passed restoration despite a worker PID change, closing its own window.
+Production queues retain their own locks, selections, references and custom VAEs.
 
 **Project handoff and parallel music:** `media h3-project` invokes the reviewed
 project's existing gated runner; `media ace-wave` submits independent approved
 jobs concurrently to distinct declared ACE devices. Both preview by default and
 never replay uncertain jobs. See the [runbook and qualification limits](docs/fleet-project-and-admission.md).
-A [live 5070 Ti + 3080 trial](docs/fleet-parallel-live.json) passed concurrent
-music generation, collection, no-replay resume and restoration of both inference
-models. All three [pinned inference lanes](docs/fleet-three-route-live.json)
-also passed concurrent JSON, SSE and Pi SDK checks.
+Parallel dispatch requires independently prepared, approved endpoints; successful
+collection is not proof of backend settlement or GPU release.
 
-**Native 3080 model windows:** `media h3-window` now has a [live-qualified service-side
-admission barrier](docs/fleet-native-live.json): approved snapshot, drain, unload,
+**Native Strata model windows:** `media h3-window` uses a separately installed
+[service-side admission barrier](docs/fleet-native-maintenance.md): approved snapshot, drain, unload,
 one H3 execution, verified release, exact-model restore and reopened inference.
-It protects that Strata service, not arbitrary GPU programs. Unknown outcomes
+It requires the exact reviewed integration and protects that Strata service,
+not arbitrary GPU programs. Unknown outcomes
 stay fenced; there is no automatic recovery or blanket production approval.
 See the [release scope](docs/fleet-release-checklist.md).
 

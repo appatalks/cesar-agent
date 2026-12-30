@@ -1,6 +1,7 @@
 """Side-by-side upgrades exercise real source files but only temporary installs."""
 
 from concurrent.futures import ThreadPoolExecutor
+import ast
 import json
 from pathlib import Path
 import shutil
@@ -62,7 +63,14 @@ class FleetInstall(unittest.TestCase):
         for release in (new, old):
             version = self.target / release["directory"]
             self.assertFalse((version / "fleet_unreviewed.py").exists())
-            for kind in ("ace-generate", "h3-generate", "window-status"):
+            for kind in (
+                "ace-generate",
+                "ace-wave",
+                "h3-generate",
+                "h3-project",
+                "h3-window",
+                "window-status",
+            ):
                 p = subprocess.run(
                     [
                         sys.executable,
@@ -86,6 +94,47 @@ class FleetInstall(unittest.TestCase):
         self.assertEqual(
             (before / "fleet.py").read_bytes(), (SCRIPTS / "fleet.py").read_bytes()
         )
+
+    def test_old_experimental_modules_are_never_installed(self):
+        source = self.root / "old-checkout"
+        source.mkdir()
+        for name in installer.MODULES:
+            shutil.copy2(SCRIPTS / name, source / name)
+        retired = (
+            "ace_mock",
+            "engine",
+            "engine_store",
+            "owner",
+            "request",
+            "request_adapter",
+            "sim",
+            "window",
+        )
+        for name in retired:
+            (source / f"fleet_{name}.py").write_text(
+                "raise RuntimeError('experiment must not execute')\n"
+            )
+        report = self.apply(source=source)
+        installed = self.target / report["directory"]
+        self.assertEqual({p.name for p in installed.iterdir()}, set(installer.MODULES))
+        self.assertTrue(
+            all(not (installed / f"fleet_{name}.py").exists() for name in retired)
+        )
+
+    def test_production_fleet_imports_are_all_in_snapshot(self):
+        available = {name.removesuffix(".py") for name in installer.MODULES}
+        for name in installer.MODULES:
+            for node in ast.walk(ast.parse((SCRIPTS / name).read_text())):
+                imports = []
+                if isinstance(node, ast.Import):
+                    imports = [item.name.split(".")[0] for item in node.names]
+                elif isinstance(node, ast.ImportFrom) and node.module:
+                    imports = [node.module.split(".")[0]]
+                for dependency in imports:
+                    if dependency == "fleet" or dependency.startswith("fleet_"):
+                        self.assertIn(
+                            dependency, available, f"{name} requires {dependency}"
+                        )
 
     def test_changed_existing_snapshot_is_not_repaired_or_replaced(self):
         report = self.apply()

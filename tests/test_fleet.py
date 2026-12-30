@@ -1,4 +1,5 @@
 from contextlib import contextmanager
+import fcntl
 import http.client
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -163,6 +164,54 @@ with fleet.reserve({GPU!r}, 0):
         self.apps.clear()
         fleet.reconcile(GPU, ticket)
         self.assertIsNone(fleet.current(GPU)["ticket"])
+
+    def test_managed_markers_preserve_tickets_even_without_a_running_owner(self):
+        root = node.state_dir()
+        root.mkdir(parents=True, mode=0o700)
+        ticket = "a" * 32
+        (root / GPU).write_text(ticket)
+        for marker in ("owner.lock", "owner-journal"):
+            with self.subTest(marker=marker):
+                path = root / marker
+                path.write_bytes(b"synthetic retained owner state")
+                with self.assertRaises(fleet.Unavailable), fleet.reserve(GPU, 0):
+                    self.fail("legacy reservation bypassed managed state")
+                with self.assertRaises(fleet.Unavailable):
+                    fleet.reconcile(GPU, ticket)
+                self.assertEqual((root / GPU).read_text(), ticket)
+                self.assertEqual(path.read_bytes(), b"synthetic retained owner state")
+                path.unlink()  # This test owns only a disposable fixture.
+
+    def test_directory_migration_lock_blocks_legacy_ticket_changes(self):
+        root = node.state_dir()
+        root.mkdir(parents=True, mode=0o700)
+        ticket = "b" * 32
+        (root / GPU).write_text(ticket)
+        fd = os.open(root, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            with self.assertRaises(fleet.Unavailable), fleet.reserve(GPU, 0):
+                self.fail("legacy reservation raced migration")
+            with self.assertRaises(fleet.Unavailable):
+                fleet.reconcile(GPU, ticket)
+            self.assertEqual((root / GPU).read_text(), ticket)
+        finally:
+            os.close(fd)
+        self.assertEqual((root / GPU).read_text(), ticket)
+
+    def test_legacy_reservation_holds_shared_directory_migration_lock(self):
+        with fleet.reserve(GPU, 0):
+            fd = os.open(node.state_dir(), os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                with self.assertRaises(BlockingIOError):
+                    fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            finally:
+                os.close(fd)
+        fd = os.open(node.state_dir(), os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        finally:
+            os.close(fd)
 
     def test_command_sees_only_reserved_gpu_and_returns_exit_code(self):
         fleet.register("second", None, OTHER, ["render"], True)

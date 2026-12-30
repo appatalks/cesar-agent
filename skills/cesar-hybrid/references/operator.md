@@ -139,9 +139,9 @@ This log cannot stop direct requests, independent clients or older supervisors.
 The 3080's existing Strata endpoint now runs the reviewed native admission
 adapter. Other services are unchanged. This guards the service's actual HTTP
 paths, including already-loaded inference and model-control aliases; it does
-not control arbitrary GPU programs. [Live evidence](../../../docs/fleet-native-live.json)
-records blocked late requests, one-shot H3 execution, restoration and reopened
-inference. The older optional gateway/load-hook prototype is a different path.
+not control arbitrary GPU programs. See the
+[native service contract](../../../docs/fleet-native-maintenance.md) for admission,
+restoration and recovery requirements. The older optional gateway/load-hook prototype is a different path.
 
 On the owning host, use `~/.local/share/cesar-fleet/tools-af822e50a96b` for CLI
 work. The running server uses its retained, pinned service snapshot. Privately
@@ -497,7 +497,7 @@ unapproved endpoint. Only non-sensitive labels belong in a manifest; prompts,
 asset paths, credentials and raw URLs are not accepted.
 
 A resident model still blocks this preview. Automatic drain/unload/restore is
-not connected; see [model-management windows](../../../docs/fleet-model-windows.md).
+not connected; see [native model windows](../../../docs/fleet-native-maintenance.md).
 The project's existing H3 ownership gate and media-window rules remain in force.
 
 This is a **preview, not an execution queue or reservation**. Exit 0 means all
@@ -714,112 +714,23 @@ append `-k direct_sdk` to the command. It checks a pinned synthetic request,
 HTTP 409 and interrupted inference without mounting the plugin tree. These
 checks do not establish production readiness.
 
-### Live route qualification
+### Qualification and access boundaries
 
-The authorized 2026-12-29 trial completed four tiny requests on the existing
-3080/2060 Strata routes: raw SSE and installed Pi SDK, each pinned and capped
-at 32 output tokens. Both routes returned correct completion framing/model
-identity and post-request idle metrics. See the sanitized
-[live evidence](../../../docs/fleet-live-2026-12-29.json) and
-[scope/limitations](../../../docs/fleet.md#live-route-smoke-tests--2026-12-29).
-These were direct inference requests, **not Fleet reservations**. The 3080's
-loaded resident correctly blocks ordinary exclusive admission; the endpoint's
-binding to that GPU process is still unverified. The 2060 inference-only route
-works without SSH; host-side ownership is not claimed. Do not bypass occupancy
-checks or deploy the
-experimental owner based on route success alone.
+Qualify each approved route against its exact model and supported inputs.
+Inference-only routes do not require SSH. Readiness, a successful response or
+an operator-declared mapping does not establish exclusive GPU ownership.
+See the [production release checklist](../../../docs/fleet-release-checklist.md).
 
-### Experimental host-owner protocol
+Historical experimental owner/mock-engine code is not distributed with the
+production tools. If an older installation has owner state, preserve that
+installation and its records; do not delete markers or use legacy reconciliation
+to bypass them. Local experiments and qualification captures belong outside
+Git, for example under the ignored `/.local-only/` directory.
 
-`fleet_owner.py` is a synthetic Phase 3b prototype, not an installable GPU
-owner. CLI service startup is disabled. Run its disposable protocol tests with:
-
-```sh
-python3 -B -m unittest discover -s tests -p test_fleet_owner.py -b
-python3 -B -m unittest discover -s tests -p test_fleet_authority.py -b
-python3 -B -m unittest discover -s tests -p test_fleet_owner_contention.py -b
-```
-
-The explicit-root tests use one private state directory, a fixed host ID and
-one service for all cooperating projects. Two controllers with different home
-directories can use that service without independent admission decisions.
-The same-host claim covers one Linux network namespace while the service runs;
-it cannot prevent unrelated direct clients, old binaries or an independently
-configured host from using the GPU. The experimental owner journal is v8,
-with no automatic migration. Use only disposable state for these tests.
-
-They use temporary HOME/state, synthetic occupancy and Unix peer credentials.
-They check duplicate-start races, legacy tickets, operator-only settlement,
-journal identity and recovery after a killed owner. No real inference starts.
-The mock engine adapter is tested separately:
-
-```sh
-python3 -B -m unittest discover -s tests -p 'test_fleet_owner*.py' -b
-python3 -B -m unittest discover -s tests -p 'test_fleet_engine*.py' -b
-python3 -B -m unittest discover -s tests -p test_fleet_request.py -b
-```
-
-`EndpointAdapters` can attach separate synthetic inference and ACE-Step adapters
-to one owner, with one route per GPU/capability. The mock ACE-Step task protocol
-checks task ID, status and complete batch references (1–4 WAV labels). These
-labels are not opened or downloaded; no live media generation is enabled.
-The owner rechecks the pinned endpoint at submission, dispatch and collection.
-
-With that adapter attached, `execute` launches only the host-owned simulation
-and `collect` looks up its recorded evidence; callers cannot claim completion
-by supplying a receipt string. Missing engine memory leaves the GPU fenced.
-The additional `DurableMockEngine` stores simulated execution records in a
-separate private SQLite database and survives process restarts. The owner pins
-its store UUID: a replacement or missing store cannot settle old uncertain
-work, even if a launch reply was lost. These are storage/process-crash tests,
-not a real model endpoint, authenticated receipt service or power-loss proof.
-
-The opt-in `BoundMockAdapter` adds an inference-capability/model-pinned request
-snapshot: canonical body bytes and their digest are checked at submission,
-admission and the mock engine boundary. Dispatch cannot override submitted
-work. Body bytes persist privately in the owner database but are never included
-in protocol status/list replies. Storage is not encrypted and no retention
-policy exists yet: synthetic prompts only, not production secrets/assets.
-There is still no real endpoint/device/request binding or live execution.
-
-A terminal journal row can still have a stranded ticket after a crash; never
-clear it from status alone. Synthetic `recover` requires matching engine-owned
-terminal evidence and the exact ticket, and audits intent and cleanup separately.
-Unknown work stays fenced; retry never relaunches execution.
-
-Mock `cancel` now commits intent and may request a stop from the registered
-adapter. A separate stable stop ID and acknowledgement are informational:
-neither is terminal engine evidence. Even after acknowledgement, `collect`
-reports active work and retains the ticket until a matching terminal outcome.
-Unsupported/unknown stop capability stays fenced; cancellation racing normal
-completion must not rewrite that completion as cancelled. The durable mock
-engine uses experimental store version 2 (no automatic old-store migration).
-This is not a real engine cancellation implementation.
-
-Socket cleanup is also explicit: the fixture supplies the expected device/inode,
-then startup must hold the owner lock, match the journal and prove connection
-refusal. Do not remove sockets based only on age or a missing PID. Private state
-checks reject symlinked/linked sensitive files, changed directory identity and
-unsafe permissions rather than silently repairing them.
-
-These recovery paths are tested through the Python prototype, not a live CLI.
-Host-wide authority and durable engine receipt verification are prerequisites
-for connecting live adapters, not features of this preview.
-
-### SSH media development scope
-
-SSH-accessible hosts are approved candidates for media development and missing
-tools may be installed on demand. Inspect first and prefer isolated, versioned
-environments; do not replace system packages/drivers, disrupt loaded models or
-existing services, transfer sensitive assets or incur paid usage by assumption.
-No SSH is required for inference-only routes. The local 5070 Ti stays available
-for production, not development inference.
-
-A bounded CPU-only synthetic audio check passed on the 3080 using existing
-ffmpeg/ffprobe; its private temporary artifact was verified and removed. No
-installation, GPU job or project-asset transfer occurred. This is not managed
-GPU admission or a general-purpose remote execution permission. See
-[`docs/fleet-media-2026-12-29.json`](../../../docs/fleet-media-2026-12-29.json).
+Host access and missing tools are not permission for installation or interruption.
+Inspect first, obtain scope-specific approval and use isolated versioned
+installations. Do not replace drivers, restart unrelated services, transfer
+sensitive assets or incur paid usage by assumption.
 
 ### Local WAV checks
 
@@ -906,17 +817,6 @@ ffmpeg as well as mocked failures):
 CESAR_TEST_MEDIA=1 python3 -B -m unittest discover -s tests -p 'test_fleet_media*.py' -b
 python3 -B -m unittest discover -s tests -p 'test_fleet_artifact*.py' -b
 CESAR_TEST_MEDIA=1 python3 -B -m unittest discover -s tests -p test_fleet_workflow.py -b
-```
-
-Both the local and `rtx-3080` checks returned and verified a 3,244-byte WAV.
-For an explicitly approved host, the disposable round-trip fixture streams
-trusted worker source and a synthetic request, returns/verifies a small WAV,
-checks overwrite refusal and removes the controller's temporary output. It
-performs no installation or production-asset staging. Example for the already
-approved host; do not treat this as permission to contact other aliases:
-
-```sh
-python3 -B tests/fixtures/fleet_media_roundtrip.py --ssh rtx-3080 --allow-host rtx-3080
 ```
 
 ## Engine registry
@@ -1022,7 +922,7 @@ working during a local window, and a bounded verification runbook before the
 first batch. [`scripts/gpu_window.py`](../scripts/gpu_window.py) and
 [`scripts/model_router.py`](../scripts/model_router.py) ship with this skill.
 The copyable policy fragment is the
-[routing policy template](../../.github/templates/routing-policy/routing-policy.md):
+[routing policy template](../../../.github/templates/routing-policy/routing-policy.md):
 merge it into the project's supervisor prompt at setup and re-check it
 whenever lanes or the driving model change.
 Measured numbers in the reference are host observations, not guarantees;
